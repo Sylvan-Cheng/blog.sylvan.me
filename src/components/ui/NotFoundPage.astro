@@ -1,0 +1,139 @@
+---
+import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { t } from "@/i18n/utils";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { FLOW_COLS, renderNotFoundFlowFrame } from "@/lib/notFoundFlow";
+
+interface Props {
+  locale?: Locale | undefined;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const title = t(UI.notFound.title, locale);
+const desc = t(UI.notFound.desc, locale);
+const staticFlowFrame = renderNotFoundFlowFrame(null);
+---
+
+<SiteLayout
+  title={`404 ${title}`}
+  description={desc}
+  locale={locale}
+  robots="noindex"
+  canonical={false}
+  alternateLinks={false}
+>
+  <main id="main-content" class="container page-main not-found">
+    <p class="sr-only">404</p>
+    <div
+      class="not-found-stage"
+      style={`--flow-cols: ${FLOW_COLS};`}
+      aria-hidden="true"
+    >
+      <pre class="not-found-flow" data-not-found-flow>{staticFlowFrame}</pre>
+      <span class="not-found-void num">4 0 4</span>
+    </div>
+    <h1 class="not-found-title">{title}</h1>
+    <p class="not-found-desc">{desc}</p>
+    <a class="not-found-home" href={`/${locale}/`}>
+      <span aria-hidden="true">←</span> {t(UI.notFound.goHome, locale)}
+    </a>
+  </main>
+
+  <script>
+    import "@/client/not-found-flow";
+  </script>
+</SiteLayout>
+
+<style>
+  @layer components {
+    .not-found {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-block: var(--space-12) var(--space-14);
+    }
+
+    .not-found-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      max-width: 34rem;
+      container-type: inline-size;
+      user-select: none;
+    }
+
+    .not-found-flow,
+    .not-found-void {
+      grid-area: 1 / 1;
+      font-size: clamp(
+        0.5625rem,
+        calc(100cqi / (var(--flow-cols) * 0.62)),
+        0.8125rem
+      );
+      line-height: 1.18;
+    }
+
+    .not-found-flow {
+      margin: 0;
+      font-family: "Fira Code", ui-monospace, monospace;
+      white-space: pre;
+      color: var(--text-muted);
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0;
+      contain: content;
+      overflow: hidden;
+    }
+
+    .not-found-void {
+      color: var(--accent);
+      pointer-events: none;
+    }
+
+    .not-found-title {
+      margin-top: var(--space-6);
+      font-size: var(--text-h2);
+      font-weight: 700;
+      line-height: var(--leading-tight);
+      color: var(--foreground);
+    }
+
+    .not-found-desc {
+      margin-top: var(--space-3);
+      max-width: 26rem;
+      font-size: var(--text-base);
+      line-height: var(--leading-normal);
+      color: var(--text-secondary);
+    }
+
+    .not-found-home {
+      position: relative;
+      margin-top: var(--space-8);
+      font-size: var(--text-meta);
+      color: var(--link);
+      border-bottom: var(--border-w) solid var(--border-soft);
+      padding-bottom: var(--space-05);
+      transition:
+        color var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard);
+    }
+
+    @media (pointer: coarse) {
+      .not-found-home::after {
+        content: "";
+        position: absolute;
+        inset: -0.5rem -0.375rem;
+      }
+    }
+
+    @media (hover: hover) {
+      .not-found-home:hover {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+    }
+  }
+</style>

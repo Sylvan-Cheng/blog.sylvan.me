@@ -1,0 +1,262 @@
+---
+import ProjectList from "@/components/portfolio/ProjectList.astro";
+import PostList from "@/components/post/PostList.astro";
+import { SITE } from "@/config";
+import { localeStaticPaths } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { resolveLocale, t, tp } from "@/i18n/utils";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { getPostsByLocale } from "@/lib/content/blogRepository";
+import {
+  getFeaturedProjects,
+  getProjectCount,
+} from "@/lib/content/projectRepository";
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = resolveLocale(Astro.currentLocale);
+const sortedPosts = await getPostsByLocale(locale);
+const recentPosts = sortedPosts.slice(0, SITE.postPerIndex);
+
+const showProjects = SITE.home.showFeaturedProjects;
+const [featuredProjects, projectCount] = showProjects
+  ? await Promise.all([
+      getFeaturedProjects(locale, SITE.home.featuredProjectSlugs),
+      getProjectCount(),
+    ])
+  : [[], 0];
+---
+
+<SiteLayout
+  description={t(UI.home.desc, locale)}
+  locale={locale}
+>
+  <main id="main-content" class="container-wide page-main">
+    <section class="home-intro">
+      <div>
+        <h1 class="home-heading">{t(UI.home.heading, locale)}</h1>
+        <span class="home-rule" aria-hidden="true"></span>
+        <p class="home-lead">{t(UI.home.lead, locale)}</p>
+      </div>
+
+      <ul class="home-channels num">
+        <li>
+          <a
+            class="home-channel-link"
+            href={SITE.social.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>GitHub</span>
+            <span class="home-channel-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="home-channel-link" href={SITE.social.email}>
+            <span>Email</span>
+            <span class="home-channel-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="home-channel-link" href={`/${locale}/rss.xml`}>
+            <span>RSS</span>
+            <span class="home-channel-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    {
+      recentPosts.length > 0 && (
+        <section class="home-section">
+          <div class="home-section-head">
+            <h2 class="home-section-title">{t(UI.home.recentPosts, locale)}</h2>
+            <a class="home-section-more" href={`/${locale}/posts/`}>
+              {tp(UI.home.allPosts, locale, sortedPosts.length)}{" "}
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <PostList
+            posts={recentPosts}
+            locale={locale}
+            showSummary={true}
+            dateFormat="full"
+          />
+        </section>
+      )
+    }
+
+    {
+      showProjects && featuredProjects.length > 0 && (
+        <section class="home-section">
+          <div class="home-section-head">
+            <h2 class="home-section-title">
+              {t(UI.home.featuredProjects, locale)}
+            </h2>
+            <a class="home-section-more" href={`/${locale}/projects/`}>
+              {tp(UI.home.allProjects, locale, projectCount)}{" "}
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <ProjectList
+            projects={featuredProjects}
+            locale={locale}
+            variant="featured"
+          />
+        </section>
+      )
+    }
+  </main>
+</SiteLayout>
+
+<style>
+  @layer components {
+    .home-intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+      padding-block: var(--space-8);
+      border-bottom: var(--border-w) solid var(--border);
+    }
+
+    .home-heading {
+      font-size: var(--text-h1-mobile);
+      font-weight: 700;
+      line-height: var(--leading-tight);
+      letter-spacing: -0.02em;
+      color: var(--foreground);
+    }
+
+    @media (min-width: 640px) {
+      .home-heading {
+        font-size: var(--text-h1);
+      }
+    }
+
+    .home-rule {
+      display: block;
+      width: var(--rule-short-w);
+      height: 0;
+      margin-block: var(--space-4);
+      border-top: var(--border-strong-w) solid var(--accent);
+      background: transparent;
+    }
+
+    .home-lead {
+      font-size: var(--text-body);
+      line-height: var(--leading-normal);
+      color: var(--text-secondary);
+      max-width: 40rem;
+    }
+
+    .home-channels {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-2) var(--space-5);
+      font-size: var(--text-sm);
+    }
+
+    .home-channel-link {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-1);
+      color: var(--text-secondary);
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    .home-channel-arrow {
+      color: var(--text-muted);
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    @media (pointer: coarse) {
+      .home-channel-link::after {
+        content: "";
+        position: absolute;
+        inset: -0.5rem -0.375rem;
+      }
+    }
+
+    @media (hover: hover) {
+      .home-channel-link:hover,
+      .home-channel-link:hover .home-channel-arrow {
+        color: var(--accent);
+      }
+    }
+
+    @media (min-width: 768px) {
+      .home-intro {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) var(--toc-w);
+        gap: var(--toc-gap);
+        align-items: end;
+        padding-block: var(--space-10);
+      }
+
+      .home-channels {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-2);
+        padding-block: var(--space-05);
+        padding-inline-start: var(--space-5);
+        border-inline-start: var(--border-w) solid var(--border);
+      }
+
+      .home-channel-link {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding-block: var(--space-05);
+      }
+    }
+
+    .home-section {
+      padding-top: var(--space-10);
+    }
+
+    .home-section + .home-section {
+      margin-top: var(--space-10);
+      border-top: var(--border-w) solid var(--border);
+    }
+
+    .home-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+
+    .home-section-title {
+      font-size: var(--text-meta);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+    }
+
+    .home-section-more {
+      position: relative;
+      font-size: var(--text-sm);
+      color: var(--link);
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    @media (pointer: coarse) {
+      .home-section-more::after {
+        content: "";
+        position: absolute;
+        inset: -0.5rem -0.375rem;
+      }
+    }
+
+    @media (hover: hover) {
+      .home-section-more:hover {
+        color: var(--accent);
+      }
+    }
+  }
+</style>

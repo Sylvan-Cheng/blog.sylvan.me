@@ -1,0 +1,115 @@
+---
+import { localeStaticPaths } from "@/i18n/config";
+import { translateTag } from "@/i18n/tags";
+import { UI } from "@/i18n/ui";
+import { resolveLocale, t } from "@/i18n/utils";
+import ArchiveHubLayout from "@/layouts/ArchiveHubLayout.astro";
+import { getLocalizedContent } from "@/lib/content/blogRepository";
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = resolveLocale(Astro.currentLocale);
+const { tags } = await getLocalizedContent(locale);
+const title = t(UI.tags.title, locale);
+const desc = t(UI.tags.desc, locale);
+---
+
+<ArchiveHubLayout
+  locale={locale}
+  activeTab="tags"
+  title={title}
+  description={desc}
+>
+  {
+    tags.length > 0 ? (
+      <ul class="tag-grid">
+        {tags.map(({ tag, tagName, posts }) => {
+          const displayTag = translateTag(tag, "en", locale) ?? tagName;
+          return (
+            <li>
+              <a class="tag-link" href={`/${locale}/tags/${tag}/`}>
+                <span class="tag-label">
+                  <span class="tag-hash" aria-hidden="true">#</span>
+                  <span class="tag-name">{displayTag}</span>
+                </span>
+                <span class="tag-count num">{posts.length}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p class="tag-empty">{t(UI.tags.empty, locale)}</p>
+    )
+  }
+</ArchiveHubLayout>
+
+<style>
+  @layer components {
+    .tag-grid {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-4) var(--space-8);
+    }
+
+    .tag-link {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.4375rem;
+      padding-block: var(--space-1);
+      font-size: var(--text-lead);
+      font-weight: 700;
+      color: var(--foreground);
+      border-bottom: var(--border-w) solid var(--border);
+      transition:
+        color var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard);
+    }
+
+    @media (pointer: coarse) {
+      .tag-link::after {
+        content: "";
+        position: absolute;
+        inset: -0.5rem -0.375rem;
+      }
+    }
+
+    .tag-label {
+      display: inline-flex;
+      align-items: baseline;
+      min-width: 0;
+    }
+
+    @media (hover: hover) {
+      .tag-link:hover {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+    }
+
+    .tag-hash {
+      font-weight: 400;
+      margin-inline-end: 0.0625rem;
+      color: var(--accent);
+    }
+
+    .tag-name {
+      overflow-wrap: break-word;
+    }
+
+    .tag-count {
+      flex-shrink: 0;
+      font-size: var(--text-xs);
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .tag-empty {
+      font-size: var(--text-base);
+      color: var(--text-muted);
+    }
+  }
+</style>

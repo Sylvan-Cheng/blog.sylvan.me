@@ -1,0 +1,75 @@
+---
+import { SITE } from "@/config";
+import type { Locale } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { resolveLocale, t } from "@/i18n/utils";
+import type { NavSection } from "@/lib/navigation";
+import SiteLayout from "./SiteLayout.astro";
+
+interface Props {
+  pageTitle: string;
+  pageDesc?: string | undefined;
+  activeSection?: NavSection | undefined;
+  hasContent?: boolean | undefined;
+  notFoundText: string;
+  locale?: Locale | undefined;
+}
+
+const {
+  pageTitle,
+  pageDesc,
+  activeSection,
+  hasContent = Astro.slots.has("default"),
+  notFoundText,
+  locale: propLocale,
+} = Astro.props;
+
+const locale = propLocale ?? resolveLocale(Astro.currentLocale);
+const hasRail = Astro.slots.has("rail");
+---
+
+<SiteLayout
+  title={pageTitle}
+  description={pageDesc ?? SITE.desc}
+  locale={locale}
+  activeSection={activeSection}
+  pageTitle={pageTitle}
+  pageDesc={pageDesc}
+  hasRail={hasRail}
+>
+  {hasRail && <slot name="rail" slot="rail" />}
+  {
+    hasContent ? (
+      <>
+        <article
+          id="article"
+          class="prose"
+          data-section-copied={t(UI.post.sectionCopied, locale)}
+          data-copy-error={t(UI.post.copyError, locale)}
+        >
+          <slot />
+        </article>
+        <span class="sr-only" aria-live="polite" data-heading-copy-live></span>
+      </>
+    ) : (
+      <p class="static-empty">{notFoundText}</p>
+    )
+  }
+
+  <script>
+    import "@/client/heading-copy";
+  </script>
+</SiteLayout>
+
+<style>
+  @layer components {
+    .prose {
+      max-width: var(--measure);
+    }
+
+    .static-empty {
+      color: var(--text-muted);
+      font-size: var(--text-base);
+    }
+  }
+</style>

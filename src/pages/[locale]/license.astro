@@ -1,0 +1,23 @@
+---
+import { getEntry, render } from "astro:content";
+import { localeStaticPaths } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { resolveLocale, t } from "@/i18n/utils";
+import StaticPage from "@/layouts/StaticPage.astro";
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = resolveLocale(Astro.currentLocale);
+const page = await getEntry("pages", `license/${locale}`);
+const { Content } = page ? await render(page) : { Content: null };
+---
+
+<StaticPage
+  hasContent={Boolean(Content)}
+  locale={locale}
+  notFoundText={t(UI.notFound.title, locale)}
+  pageDesc={t(UI.license.desc, locale)}
+  pageTitle={page?.data.title ?? t(UI.license.title, locale)}
+>
+  {Content && <Content />}
+</StaticPage>

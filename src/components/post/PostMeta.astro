@@ -1,0 +1,126 @@
+---
+import { SITE } from "@/config";
+import type { Locale } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { tp } from "@/i18n/utils";
+import { formatNumericDate } from "@/lib/content/postDateDisplay";
+
+interface Props {
+  locale: Locale;
+  pubDatetime: Date;
+  timezone?: string | undefined;
+  seriesLabel?: string | null | undefined;
+  wordCount: number;
+  readingMinutes: number;
+  variant?: "inline" | "rail" | undefined;
+}
+
+const {
+  locale,
+  pubDatetime,
+  timezone,
+  seriesLabel,
+  wordCount,
+  readingMinutes,
+  variant = "inline",
+} = Astro.props;
+
+const formattedDate = formatNumericDate(pubDatetime, timezone ?? SITE.timezone);
+---
+
+<div
+  class:list={["post-meta", { "post-meta-rail": variant === "rail" }]}
+  data-pagefind-ignore
+>
+  <span class="meta-group">
+    <time class="num" datetime={pubDatetime.toISOString()}>
+      {formattedDate}
+    </time>
+    {
+      seriesLabel && (
+        <>
+          <span class="meta-sep" aria-hidden="true">
+            ·
+          </span>
+          <a class="meta-series" href={`/${locale}/series/`}>
+            {seriesLabel}
+          </a>
+        </>
+      )
+    }
+  </span>
+
+  <span class="meta-group meta-group-stats">
+    <span>{tp(UI.post.wordsCount, locale, wordCount)}</span>
+    <span class="meta-sep" aria-hidden="true">·</span>
+    <span>{tp(UI.post.readTime, locale, readingMinutes)}</span>
+  </span>
+</div>
+
+<style>
+  @layer components {
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-1) var(--space-4);
+      margin-top: var(--space-5);
+      font-size: var(--text-meta);
+      color: var(--text-muted);
+    }
+
+    .meta-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-2);
+    }
+
+    .meta-series {
+      position: relative;
+      color: var(--text-secondary);
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    @media (pointer: coarse) {
+      .meta-series::after {
+        content: "";
+        position: absolute;
+        inset: -0.5rem -0.375rem;
+      }
+    }
+
+    @media (hover: hover) {
+      .meta-series:hover {
+        color: var(--accent);
+      }
+    }
+
+    .meta-sep {
+      color: var(--border-soft);
+    }
+
+    .post-meta-rail {
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-top: 0;
+      padding-inline-start: var(--space-3);
+      border-inline-start: var(--border-w) solid var(--border);
+      font-size: var(--text-sm);
+    }
+
+    .post-meta-rail .meta-group {
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .post-meta-rail .meta-group-stats {
+      flex-direction: row;
+      gap: var(--space-2);
+    }
+
+    .post-meta-rail .meta-group:first-child .meta-sep {
+      display: none;
+    }
+  }
+</style>

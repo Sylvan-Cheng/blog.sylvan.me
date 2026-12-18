@@ -1,0 +1,169 @@
+---
+interface Props {
+  pageTitle: string;
+  parent?:
+    | {
+        label: string;
+        href: string;
+      }
+    | undefined;
+  pageDesc?: string | undefined;
+  wide?: boolean | undefined;
+  hasRail?: boolean | undefined;
+  desktopOnlyRail?: boolean | undefined;
+  hasSubnav?: boolean | undefined;
+}
+
+const {
+  pageTitle,
+  parent,
+  pageDesc,
+  wide = false,
+  hasRail = Astro.slots.has("rail"),
+  desktopOnlyRail = false,
+  hasSubnav = Astro.slots.has("subnav"),
+} = Astro.props;
+
+const hasMobileRail = hasRail && !desktopOnlyRail;
+---
+
+<main
+  id="main-content"
+  class:list={[
+    "container-wide",
+    "page-main",
+    { "page-grid": !wide, "has-mobile-rail": !wide && hasMobileRail },
+  ]}
+>
+  <header
+    class:list={[
+      "page-header",
+      {
+        "page-header-tabbed": wide && hasSubnav,
+        "page-grid-header": !wide,
+      },
+    ]}
+  >
+    <h1 class="page-title">
+      {
+        parent && (
+          <>
+            <a class="page-title-parent" href={parent.href}>
+              {parent.label}
+            </a>
+            <span class="page-title-sep" aria-hidden="true">
+              /
+            </span>
+          </>
+        )
+      }
+      {pageTitle}
+    </h1>
+    {pageDesc && <p class="page-desc">{pageDesc}</p>}
+  </header>
+
+  {
+    wide ? (
+      <>
+        {hasSubnav && (
+          <div class="page-subnav" data-print-hide>
+            <slot name="subnav" />
+          </div>
+        )}
+        <slot />
+      </>
+    ) : (
+      <>
+        {hasRail && (
+          <aside
+            class:list={[
+              "page-rail",
+              { "page-rail-desktop-only": desktopOnlyRail },
+            ]}
+            data-print-hide
+          >
+            <slot name="rail" />
+          </aside>
+        )}
+
+        <div class="page-content">
+          <slot />
+        </div>
+      </>
+    )
+  }
+</main>
+
+<style>
+  @layer components {
+    .page-header-tabbed {
+      padding-bottom: var(--space-5);
+    }
+
+    .page-subnav {
+      margin-bottom: var(--space-8);
+    }
+
+    @media (max-width: 639px) {
+      .page-header-tabbed {
+        padding-bottom: var(--space-4);
+      }
+
+      .page-subnav {
+        margin-bottom: var(--space-6);
+      }
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      grid-template-areas:
+        "header"
+        "rail"
+        "content";
+    }
+
+    .page-grid-header {
+      grid-area: header;
+    }
+
+    .page-rail {
+      grid-area: rail;
+      margin-bottom: var(--space-8);
+    }
+
+    @media (max-width: 1039px) {
+      .page-grid.has-mobile-rail .page-grid-header {
+        padding-bottom: var(--space-4);
+      }
+
+      .page-rail-desktop-only {
+        display: none;
+      }
+    }
+
+    .page-content {
+      grid-area: content;
+      min-width: 0;
+    }
+
+    @media (min-width: 1040px) {
+      .page-grid {
+        grid-template-columns: minmax(0, var(--measure)) var(--toc-w);
+        column-gap: var(--toc-gap);
+        grid-template-areas:
+          "header ."
+          "content rail";
+        align-items: start;
+      }
+
+      .page-rail {
+        position: sticky;
+        top: var(--space-8);
+        padding-top: 0;
+        margin-bottom: 0;
+      }
+    }
+  }
+</style>

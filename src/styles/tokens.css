@@ -1,0 +1,100 @@
+/*
+ * Responsive breakpoints (CSS media queries cannot read custom properties):
+ * - 640px  : Article H1 desktop size, 2-column post prev/next grid.
+ * - 768px  : Desktop horizontal header nav vs mobile <dialog> menu; 2-column Home/Projects grid.
+ * - 960px  : 3-column compact tools row on Projects.
+ * - 1040px : Aligned 960px article grid (`--measure` 700px + `--toc-gap` 36px + `--toc-w` 224px = 960px).
+ */
+@layer tokens {
+  :root {
+    /* Typography */
+    --font-body: "Noto Sans", system-ui, -apple-system, sans-serif;
+    --font-code: "Fira Code", "Noto Sans SC", "Noto Sans JP", ui-monospace, monospace;
+
+    /* Type scale */
+    --text-xs: 0.75rem;
+    --text-sm: 0.8125rem;
+    --text-meta: 0.875rem;
+    --text-base: 1rem;
+    --text-body: 1.0625rem; /* 17px golden CJK measure inside 43.75rem */
+    --text-lead: 1.125rem;
+    --text-list-title: 1.125rem;
+    --text-h3-mobile: 1.0625rem;
+    --text-h3: 1.125rem;
+    --text-h2-mobile: 1.3125rem;
+    --text-h2: 1.4375rem;
+    --text-h1: 2.125rem;
+    --text-h1-mobile: 1.75rem;
+
+    /* Derived materiality aliases (zero new palette tokens; adapt across all 9 schemes) */
+    --surface-well: var(--surface);
+    --surface-float: var(--surface-raised);
+
+    /* Line heights */
+    --leading-tight: 1.32;
+    --leading-snug: 1.48;
+    --leading-normal: 1.72;
+    --leading-body: 1.86;
+
+    /* Layout geometry (single source of truth; rem measures scale with root font size) */
+    --measure: 43.75rem; /* 700px at 16px root */
+    --measure-site: 60rem; /* 960px wide shell for Header, Footer, Home, Projects, Article+TOC */
+    --gutter: 1.25rem;
+    --header-h: 5rem;
+    --anchor-offset: var(--space-8); /* Single source for scroll-padding-top & TOC reading line */
+    --toc-w: 14rem; /* 224px */
+    --toc-gap: 2.25rem; /* 36px: 700 + 36 + 224 = 960px exact alignment */
+    --plate-max-h: 17.25rem;
+    --rule-short-w: 3rem;
+    --menu-min-w: 9.75rem;
+    --code-collapse-lines: 12;
+
+    /* Control & ornament dimensions */
+    --control-md: 2rem;
+    --divider-h: 0.875rem;
+    --icon-xs: 0.875rem;
+    --icon-sm: 0.9375rem;
+    --bullet-w: 0.375rem;
+    --border-w: 1px;
+    --border-accent-w: 1.5px;
+    --border-strong-w: 2px;
+
+    /* Spacing scale */
+    --space-05: 0.125rem;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-14: 3.5rem;
+
+    /* Radii (crisp 2px micro-chamfer, zero SaaS roundness) */
+    --radius-xs: 2px;
+
+    /* Motion */
+    --duration-fast: 140ms;
+    --duration-theme: 150ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Stacking scale */
+    --z-dropdown: 20;
+    --z-dialog: 40;
+  }
+
+  html[data-theme="dark"] {
+    --surface-well: var(--surface-raised);
+    --surface-float: var(--surface);
+  }
+
+  html[lang^="zh"] {
+    --font-body: "Noto Sans", "Noto Sans SC", system-ui, sans-serif;
+  }
+
+  html[lang^="ja"] {
+    --font-body: "Noto Sans", "Noto Sans JP", system-ui, sans-serif;
+  }
+}

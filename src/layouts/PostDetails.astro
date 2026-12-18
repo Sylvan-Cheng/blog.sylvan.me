@@ -1,0 +1,259 @@
+---
+import type { CollectionEntry } from "astro:content";
+import CodeBlockEnhancer from "@/components/post/CodeBlockEnhancer.astro";
+import FloatingTOC from "@/components/post/FloatingTOC.astro";
+import FootnoteEnhancer from "@/components/post/FootnoteEnhancer.astro";
+import Giscus from "@/components/post/Giscus.astro";
+import LightboxEnhancer from "@/components/post/LightboxEnhancer.astro";
+import PostEndMeta from "@/components/post/PostEndMeta.astro";
+import PostMeta from "@/components/post/PostMeta.astro";
+import PostNavigation from "@/components/post/PostNavigation.astro";
+import { SITE } from "@/config";
+import { UI } from "@/i18n/ui";
+import { t } from "@/i18n/utils";
+import type { PostIndex } from "@/lib/content/blogRepository";
+import { formatNumericDate } from "@/lib/content/postDateDisplay";
+import { buildPostDetailsModel } from "@/lib/content/postDetailsModel";
+import { KATEX_ASSETS } from "@/lib/katex";
+import SiteLayout from "./SiteLayout.astro";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  postIndex: PostIndex;
+}
+
+const { post, postIndex } = Astro.props;
+const locale = post.data.locale;
+const formattedDate = formatNumericDate(
+  post.data.pubDatetime,
+  post.data.timezone ?? SITE.timezone,
+);
+
+const {
+  Content,
+  tocHeadings,
+  hasSideToc,
+  hasCode,
+  hasFootnotes,
+  hasLightbox,
+  hasMath,
+  layoutProps,
+  prevPost,
+  nextPost,
+  wordCount,
+  readingMinutes,
+  seriesLabel,
+} = await buildPostDetailsModel({ post, postIndex, locale });
+
+const giscusBacklink = SITE.giscus.enabled
+  ? new URL(Astro.url.pathname, SITE.website).href
+  : null;
+---
+
+<SiteLayout {...layoutProps} locale={locale} activeSection="posts">
+  {
+    (hasMath || giscusBacklink) && (
+      <Fragment slot="head">
+        {giscusBacklink && (
+          <>
+            <meta name="giscus:backlink" content={giscusBacklink} />
+            <link rel="preconnect" href="https://giscus.app" crossorigin />
+            <link rel="dns-prefetch" href="https://giscus.app" />
+          </>
+        )}
+        {hasMath &&
+          KATEX_ASSETS.preloadFonts.map((href) => (
+            <link
+              rel="preload"
+              href={href}
+              as="font"
+              type="font/woff2"
+              crossorigin
+            />
+          ))}
+        {hasMath &&
+          KATEX_ASSETS.stylesheets.map((href) => (
+            <link rel="stylesheet" href={href} />
+          ))}
+      </Fragment>
+    )
+  }
+
+  <main
+    id="main-content"
+    class="container-wide page-main"
+    data-pagefind-body
+    data-pagefind-meta={`date:${formattedDate}`}
+  >
+    <header class="post-header">
+      <div class="post-header-inner">
+        <h1 class="post-title">{post.data.title}</h1>
+        <p class="post-lead">{post.data.description}</p>
+        <div class:list={[{ "post-meta-mobile-only": !hasSideToc }]}>
+          <PostMeta
+            locale={locale}
+            pubDatetime={post.data.pubDatetime}
+            timezone={post.data.timezone}
+            seriesLabel={seriesLabel}
+            wordCount={wordCount}
+            readingMinutes={readingMinutes}
+          />
+        </div>
+      </div>
+    </header>
+
+    {
+      hasSideToc && (
+        <FloatingTOC headings={tocHeadings} locale={locale} mode="inline" />
+      )
+    }
+
+    <div class="post-grid">
+      <div class="post-column">
+        <div class="post-body">
+          <article
+            id="article"
+            class="prose"
+            data-gallery={hasLightbox ? "" : undefined}
+            data-section-copied={t(UI.post.sectionCopied, locale)}
+            data-copy-error={t(UI.post.copyError, locale)}
+            data-footnote-jump={t(UI.post.footnoteJump, locale)}
+            data-footnotes-label={t(UI.post.footnotes, locale)}
+          >
+            <Content />
+          </article>
+          <span class="sr-only" aria-live="polite" data-heading-copy-live></span>
+        </div>
+
+        {hasCode && <CodeBlockEnhancer locale={locale} />}
+        {hasFootnotes && <FootnoteEnhancer />}
+        {hasLightbox && <LightboxEnhancer locale={locale} />}
+
+        <PostEndMeta
+          locale={locale}
+          tags={post.data.tags}
+          license={post.data.license}
+          aiLabel={post.data.aiLabel}
+        />
+
+        <PostNavigation locale={locale} prevPost={prevPost} nextPost={nextPost} />
+
+        <Giscus locale={locale} />
+      </div>
+
+      {
+        hasSideToc ? (
+          <FloatingTOC headings={tocHeadings} locale={locale} mode="sidebar" />
+        ) : (
+          <aside class="post-short-rail" data-print-hide data-pagefind-ignore>
+            <PostMeta
+              locale={locale}
+              pubDatetime={post.data.pubDatetime}
+              timezone={post.data.timezone}
+              seriesLabel={seriesLabel}
+              wordCount={wordCount}
+              readingMinutes={readingMinutes}
+              variant="rail"
+            />
+          </aside>
+        )
+      }
+    </div>
+  </main>
+
+  <script>
+    import "@/client/heading-copy";
+  </script>
+</SiteLayout>
+
+<style>
+  @layer components {
+    .post-header {
+      padding-block: var(--space-10) var(--space-6);
+      margin-bottom: var(--space-8);
+      border-bottom: var(--border-w) solid var(--border);
+    }
+
+    @media (max-width: 639px) {
+      .post-header {
+        padding-block: var(--space-8) var(--space-5);
+        margin-bottom: var(--space-6);
+      }
+    }
+
+    .post-header-inner {
+      max-width: var(--measure);
+    }
+
+    @media (max-width: 1039px) {
+      .post-header,
+      .post-column,
+      :global(.toc-inline) {
+        max-width: var(--measure);
+        margin-inline: auto;
+      }
+
+      .post-header:has(+ :global(.toc-inline)) {
+        margin-bottom: 0;
+      }
+    }
+
+    .post-title {
+      font-size: var(--text-h1-mobile);
+      font-weight: 700;
+      line-height: var(--leading-tight);
+      letter-spacing: -0.02em;
+      color: var(--foreground);
+      overflow-wrap: break-word;
+    }
+
+    .post-lead {
+      margin-top: var(--space-4);
+      font-size: var(--text-lead);
+      line-height: var(--leading-normal);
+      color: var(--text-secondary);
+    }
+
+    .post-body {
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .post-title {
+        font-size: var(--text-h1);
+      }
+    }
+
+    .post-column {
+      min-width: 0;
+      width: 100%;
+      max-width: var(--measure);
+    }
+
+    .post-short-rail {
+      display: none;
+    }
+
+    @media (min-width: 1040px) {
+      .post-meta-mobile-only {
+        display: none;
+      }
+
+      .post-grid {
+        display: grid;
+        grid-template-columns: minmax(0, var(--measure)) var(--toc-w);
+        column-gap: var(--toc-gap);
+        align-items: stretch;
+      }
+
+      .post-short-rail {
+        display: block;
+      }
+
+      .post-short-rail > :global(.post-meta-rail) {
+        position: sticky;
+        top: var(--space-8);
+      }
+    }
+  }
+</style>

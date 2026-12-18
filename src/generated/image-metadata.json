@@ -1,0 +1,41 @@
+{
+  "2026/05/endfield-b7d47cbc": {
+    "kind": "photo",
+    "width": 1920,
+    "height": 1200,
+    "default": "w1400.webp",
+    "original": "2026/05/endfield-b7d47cbc.avif",
+    "variants": [
+      {
+        "file": "w700.avif",
+        "width": 700,
+        "height": 438,
+        "format": "avif"
+      },
+      {
+        "file": "w700.webp",
+        "width": 700,
+        "height": 438,
+        "format": "webp"
+      },
+      {
+        "file": "w1400.avif",
+        "width": 1400,
+        "height": 875,
+        "format": "avif"
+      },
+      {
+        "file": "w1400.webp",
+        "width": 1400,
+        "height": 875,
+        "format": "webp"
+      }
+    ],
+    "lightbox": {
+      "file": "full.webp",
+      "width": 1920,
+      "height": 1200,
+      "format": "webp"
+    }
+  }
+}

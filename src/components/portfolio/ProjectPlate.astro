@@ -1,0 +1,100 @@
+---
+import blogSylvanMeSvg from "@/assets/projects/blog-sylvan-me.svg?raw";
+import nuedc2025Svg from "@/assets/projects/nuedc2025.svg?raw";
+import type { ProjectPlateId } from "@/lib/content/projectRepository";
+
+interface Props {
+  plate?: ProjectPlateId | undefined;
+  cover?: string | undefined;
+  alt: string;
+}
+
+const { plate, cover, alt } = Astro.props;
+
+const INLINE_PLATES: Record<ProjectPlateId, string> = {
+  nuedc2025: nuedc2025Svg,
+  "blog-sylvan-me": blogSylvanMeSvg,
+};
+
+const rawSvg = plate ? INLINE_PLATES[plate] : undefined;
+---
+
+{
+  rawSvg ? (
+    <figure class="project-plate" role="img" aria-label={alt}>
+      <Fragment set:html={rawSvg} />
+    </figure>
+  ) : (
+    cover && (
+      <figure class="project-plate">
+        <img src={cover} alt={alt} loading="lazy" decoding="async" />
+      </figure>
+    )
+  )
+}
+
+<style>
+  @layer components {
+    .project-plate {
+      --plate-ink: var(--foreground);
+      --plate-paper: var(--background);
+      --plate-paper-dim: var(--surface);
+      --plate-digit: var(--background);
+      --plate-frame-stroke: none;
+      --plate-callout: var(--link);
+      --plate-angle: var(--warning);
+      --plate-guide: var(--border-soft);
+      --plate-code-bg: var(--foreground);
+      --plate-code-fg: var(--background);
+      --plate-code-stroke: none;
+      --plate-code-rule: color-mix(in srgb, var(--background) 22%, transparent);
+      --plate-row-active-bg: var(--foreground);
+      --plate-row-active-fg: var(--background);
+      --plate-row-active-stroke: none;
+      --plate-chip-bg: var(--foreground);
+      --plate-chip-fg: var(--background);
+      --plate-chip-stroke: none;
+
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-xs);
+      overflow: hidden;
+      background-color: var(--surface);
+      transition: border-color var(--duration-fast) var(--ease-standard);
+    }
+
+    :global(html[data-theme="dark"]) .project-plate {
+      --plate-ink: var(--surface-raised);
+      --plate-paper: color-mix(in oklab, var(--foreground) 70%, var(--background));
+      --plate-paper-dim: color-mix(in oklab, var(--foreground) 56%, var(--background));
+      --plate-digit: var(--foreground);
+      --plate-frame-stroke: var(--border-soft);
+      --plate-callout: var(--surface-raised);
+      --plate-angle: var(--surface-raised);
+      --plate-guide: color-mix(in srgb, var(--surface-raised) 40%, transparent);
+      --plate-code-bg: var(--surface-well);
+      --plate-code-fg: var(--foreground);
+      --plate-code-stroke: var(--border-soft);
+      --plate-code-rule: var(--border);
+      --plate-row-active-bg: var(--surface-muted);
+      --plate-row-active-fg: var(--foreground);
+      --plate-row-active-stroke: var(--border-soft);
+      --plate-chip-bg: var(--surface-raised);
+      --plate-chip-fg: var(--foreground);
+      --plate-chip-stroke: var(--border-soft);
+    }
+
+    .project-plate :global(svg) {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .project-plate img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: var(--plate-max-h);
+      object-fit: cover;
+    }
+  }
+</style>

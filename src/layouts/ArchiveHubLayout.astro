@@ -1,0 +1,53 @@
+---
+import ArchiveTabs, {
+  type ArchiveTab,
+} from "@/components/archive/ArchiveTabs.astro";
+import type { Locale } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { t } from "@/i18n/utils";
+import SiteLayout from "./SiteLayout.astro";
+
+interface Props {
+  locale: Locale;
+  activeTab: ArchiveTab;
+  title: string;
+  description: string;
+  years?: readonly number[] | undefined;
+  hreflangs?: Partial<Record<Locale, string>> | undefined;
+  parent?: { label: string; href: string } | undefined;
+  pageTitle?: string | undefined;
+  pageDesc?: string | undefined;
+}
+
+const {
+  locale,
+  activeTab,
+  title,
+  description,
+  years,
+  hreflangs,
+  parent,
+  pageTitle = t(UI.posts.title, locale),
+  pageDesc = t(UI.posts.desc, locale),
+} = Astro.props;
+---
+
+<SiteLayout
+  title={title}
+  description={description}
+  locale={locale}
+  hreflangs={hreflangs}
+  activeSection="posts"
+  parent={parent}
+  pageTitle={pageTitle}
+  pageDesc={pageDesc}
+  wide={true}
+>
+  <ArchiveTabs
+    slot="subnav"
+    locale={locale}
+    active={activeTab}
+    years={years}
+  />
+  <slot />
+</SiteLayout>

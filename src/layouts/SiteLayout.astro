@@ -1,0 +1,75 @@
+---
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+import { fromLocales, type Locale } from "@/i18n/config";
+import type { NavSection } from "@/lib/navigation";
+import type { DocumentHeadProps } from "@/lib/seo/documentHeadModel";
+import { buildHreflangPath } from "@/lib/seo/layoutSeo";
+import Layout from "./Layout.astro";
+import PageShell from "./PageShell.astro";
+
+interface Props extends DocumentHeadProps {
+  locale: Locale;
+  activeSection?: NavSection | undefined;
+  pageTitle?: string | undefined;
+  pageDesc?: string | undefined;
+  parent?: { label: string; href: string } | undefined;
+  wide?: boolean | undefined;
+  hasRail?: boolean | undefined;
+  desktopOnlyRail?: boolean | undefined;
+}
+
+const {
+  locale,
+  activeSection,
+  pageTitle,
+  pageDesc,
+  parent,
+  wide = false,
+  hasRail: hasRailProp,
+  desktopOnlyRail = false,
+  ...headProps
+} = Astro.props;
+
+const hasHead = Astro.slots.has("head");
+const hasRail = hasRailProp ?? Astro.slots.has("rail");
+const hasSubnav = Astro.slots.has("subnav");
+const headerLocaleUrls =
+  headProps.hreflangs ??
+  (headProps.alternateLinks === false
+    ? undefined
+    : fromLocales((targetLocale) =>
+        buildHreflangPath(Astro.url.pathname, targetLocale),
+      ));
+---
+
+<Layout {...headProps} locale={locale}>
+  {hasHead && <slot name="head" slot="head" />}
+  <Header
+    locale={locale}
+    localeUrls={headerLocaleUrls}
+    activeSection={activeSection}
+  />
+
+  {
+    pageTitle ? (
+      <PageShell
+        pageTitle={pageTitle}
+        pageDesc={pageDesc}
+        parent={parent}
+        wide={wide}
+        hasRail={hasRail}
+        desktopOnlyRail={desktopOnlyRail}
+        hasSubnav={hasSubnav}
+      >
+        {hasSubnav && <slot name="subnav" slot="subnav" />}
+        {hasRail && <slot name="rail" slot="rail" />}
+        <slot />
+      </PageShell>
+    ) : (
+      <slot />
+    )
+  }
+
+  <Footer locale={locale} />
+</Layout>

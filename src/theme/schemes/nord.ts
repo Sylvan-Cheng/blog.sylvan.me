@@ -1,0 +1,60 @@
+import { defineScheme, shikiThemeFromPalette } from "../tokens.ts";
+
+const lightPalette = {
+  background: "#eceff4",
+  surface: "#e5e9f0",
+  "surface-muted": "#d8dee9",
+  "surface-raised": "#f8fafc",
+  foreground: "#2e3440",
+  "text-secondary": "#4c566a",
+  "text-muted": "#616e84",
+  border: "#cad3e0",
+  "border-soft": "#b1bfd2",
+  selection: "#c7dce8",
+  "selection-foreground": "#2e3440",
+  accent: "#3b618c",
+  "accent-contrast": "#f8fafc",
+  link: "#3b618c",
+  focus: "#3b618c",
+  important: "#7a5377",
+  info: "#3b618c",
+  success: "#51733b",
+  warning: "#99641f",
+  danger: "#a6404a",
+} as const;
+
+export default defineScheme({
+  light: { palette: lightPalette },
+  dark: {
+    palette: {
+      background: "#2e3440",
+      surface: "#3b4252",
+      "surface-muted": "#434c5e",
+      "surface-raised": "#242933",
+      foreground: "#eceff4",
+      "text-secondary": "#d8dee9",
+      "text-muted": "#9aa8be",
+      border: "#4c566a",
+      "border-soft": "#5e6a82",
+      selection: "#4c566a",
+      "selection-foreground": "#eceff4",
+      accent: "#88c0d0",
+      "accent-contrast": "#242933",
+      link: "#8fbcbb",
+      focus: "#88c0d0",
+      important: "#b48ead",
+      info: "#81a1c1",
+      success: "#a3be8c",
+      warning: "#ebcb8b",
+      danger: "#e48c94",
+    },
+  },
+  shiki: {
+    light: shikiThemeFromPalette("nord-light", "light", lightPalette),
+    dark: "nord",
+  },
+  giscusFallback: {
+    light: "light",
+    dark: "dark_dimmed",
+  },
+});

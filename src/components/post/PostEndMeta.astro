@@ -1,0 +1,220 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import type { Locale } from "@/i18n/config";
+import { type AILabelType, LEGAL_LABELS, type LicenseType } from "@/i18n/legal";
+import { translateTag } from "@/i18n/tags";
+import { UI } from "@/i18n/ui";
+import { t } from "@/i18n/utils";
+import { getTagSlug } from "@/lib/content/contentIdentity";
+
+interface Props {
+  locale: Locale;
+  tags: string[];
+  license?: LicenseType | undefined;
+  aiLabel: AILabelType;
+}
+
+const { locale, tags, license, aiLabel } = Astro.props;
+
+const aiInfo = LEGAL_LABELS.aiLabel[aiLabel];
+
+const tagItems = tags.map((rawTag) => {
+  const slug = getTagSlug(rawTag);
+  const label = translateTag(rawTag, "en", locale) ?? rawTag;
+  return {
+    slug,
+    label,
+    href: `/${locale}/tags/${slug}/`,
+  };
+});
+---
+
+<section class="post-end-meta" data-pagefind-ignore>
+  <div class="end-row-primary">
+    {
+      tagItems.length > 0 && (
+        <div class="end-tags">
+          {tagItems.map((tag) => (
+            <a class="end-tag" href={tag.href}>
+              <span class="end-tag-hash" aria-hidden="true">#</span>
+              {tag.label}
+            </a>
+          ))}
+        </div>
+      )
+    }
+
+    <div data-print-hide>
+      <button
+        type="button"
+        class="share-btn"
+        data-share-btn
+        data-label-copy={t(UI.post.copyLink, locale)}
+        data-label-share={t(UI.post.share, locale)}
+        data-label-copied={t(UI.post.copied, locale)}
+        data-label-error={t(UI.post.copyError, locale)}
+      >
+        <Icon name="link" size={13} class="share-icon" />
+        <span data-share-label>{t(UI.post.copyLink, locale)}</span>
+      </button>
+      <span class="sr-only" aria-live="polite" data-share-live></span>
+    </div>
+  </div>
+
+  <p class="end-row-imprint" lang="en">
+    {
+      license === "cc-by-nc-sa-4.0" ? (
+        <a
+          class="link-quiet"
+          href={LEGAL_LABELS.ccLicense.href}
+          target="_blank"
+          rel="license noopener noreferrer"
+        >
+          {LEGAL_LABELS.ccLicense.label}
+        </a>
+      ) : (
+        <span>© {LEGAL_LABELS.allRightsReserved}</span>
+      )
+    }<span class="end-sep" aria-hidden="true">·</span><a
+      class="link-quiet"
+      href={aiInfo.href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {aiInfo.label}
+    </a>
+  </p>
+</section>
+
+<script>
+  import "@/client/share";
+</script>
+
+<style>
+  @layer components {
+    .post-end-meta {
+      margin-top: var(--space-12);
+      padding-top: var(--space-6);
+      border-top: var(--border-w) solid var(--border);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .end-row-primary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3) var(--space-4);
+    }
+
+    .end-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-2) var(--space-3);
+    }
+
+    .end-tag {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      color: var(--text-secondary);
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    @media (pointer: coarse) {
+      .end-tag::after {
+        content: "";
+        position: absolute;
+        inset: -0.5rem -0.375rem;
+      }
+    }
+
+    .end-tag-hash {
+      color: var(--text-muted);
+    }
+
+    @media (hover: hover) {
+      .end-tag:hover {
+        color: var(--accent);
+      }
+    }
+
+    .share-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    .share-btn :global(.share-icon) {
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    @media (pointer: coarse) {
+      .share-btn::after {
+        content: "";
+        position: absolute;
+        inset: -0.625rem -0.5rem;
+      }
+    }
+
+    @media (hover: hover) {
+      .share-btn:hover,
+      .share-btn:hover :global(.share-icon) {
+        color: var(--accent);
+      }
+    }
+
+    .share-btn[data-copied="true"],
+    .share-btn[data-copied="true"] :global(.share-icon) {
+      color: var(--accent);
+    }
+
+    .share-btn[data-copy-error="true"],
+    .share-btn[data-copy-error="true"] :global(.share-icon) {
+      color: var(--danger);
+    }
+
+    .end-row-imprint {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-1) 0;
+      margin-top: var(--space-3);
+      font-size: var(--text-xs);
+      line-height: var(--leading-normal);
+      color: var(--text-muted);
+    }
+
+    .end-row-imprint .link-quiet {
+      position: relative;
+      color: var(--text-muted);
+    }
+
+    @media (pointer: coarse) {
+      .end-row-imprint .link-quiet::after {
+        content: "";
+        position: absolute;
+        inset: -0.5rem -0.375rem;
+      }
+    }
+
+    @media (hover: hover) {
+      .end-row-imprint .link-quiet:hover {
+        color: var(--accent);
+      }
+    }
+
+    .end-sep {
+      margin-inline: var(--space-2);
+      color: var(--border-soft);
+    }
+  }
+</style>

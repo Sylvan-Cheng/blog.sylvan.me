@@ -1,0 +1,11 @@
+---
+import NotFoundPage from "@/components/ui/NotFoundPage.astro";
+import { localeStaticPaths } from "@/i18n/config";
+import { resolveLocale } from "@/i18n/utils";
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = resolveLocale(Astro.currentLocale);
+---
+
+<NotFoundPage locale={locale} />

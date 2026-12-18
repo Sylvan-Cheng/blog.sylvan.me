@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+set -eu
+
+pnpm exec biome check --staged --no-errors-on-unmatched
+
+staged_styles=$(git diff --cached --name-only --diff-filter=ACMR -- 'src/**/*.css' 'src/**/*.astro')
+if [ -n "$staged_styles" ]; then
+  git diff --cached --name-only -z --diff-filter=ACMR -- 'src/**/*.css' 'src/**/*.astro' \
+    | xargs -0 pnpm exec stylelint
+fi

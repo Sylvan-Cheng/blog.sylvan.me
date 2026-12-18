@@ -1,0 +1,15 @@
+/*
+ * Cascade layer order is declared once inline at the top of `<head>` in
+ * `src/layouts/Layout.astro`:
+ *   @layer reset, tokens, base, layout, components, prose, utilities, print;
+ * Keeping the order statement first in `<head>` guarantees Vite CSS chunk
+ * ordering can never register `@layer components` before `@layer reset`.
+ */
+@import "./reset.css";
+@import "./tokens.css";
+@import "../generated/theme.css";
+@import "./base.css";
+@import "./layout.css";
+@import "./prose.css";
+@import "./utilities.css";
+@import "./print.css";

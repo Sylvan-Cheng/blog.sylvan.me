@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" aria-hidden="true">
+  <defs>
+    <clipPath id="bs-left-clip">
+      <rect x="36" y="56" width="476" height="220" rx="2"/>
+    </clipPath>
+    <clipPath id="bs-right-clip">
+      <rect x="532" y="56" width="232" height="220" rx="2"/>
+    </clipPath>
+  </defs>
+
+  <rect width="800" height="320" fill="var(--surface)"/>
+
+  <g font-family="var(--font-code)" font-size="13" fill="var(--text-muted)" letter-spacing="0.04em">
+    <text x="36" y="34">BLOG.SYLVAN.ME · EDITORIAL ARCHITECTURE</text>
+    <text x="764" y="34" text-anchor="end">960 / 700 + 224 px</text>
+  </g>
+  <line x1="36" y1="44" x2="764" y2="44" stroke="var(--border)" stroke-width="1"/>
+
+  <g clip-path="url(#bs-left-clip)">
+    <rect x="36" y="56" width="476" height="220" fill="var(--background)"/>
+
+    <!-- Header bar wireframe -->
+    <text x="56" y="79" font-family="var(--font-body)" font-size="13" font-weight="700" fill="var(--foreground)">Sylvan</text>
+    <g fill="var(--text-muted)" fill-opacity="0.55">
+      <rect x="378" y="72" width="26" height="4" rx="1"/>
+      <rect x="416" y="72" width="28" height="4" rx="1"/>
+      <rect x="456" y="72" width="24" height="4" rx="1"/>
+    </g>
+    <line x1="56" y1="89" x2="492" y2="89" stroke="var(--border)" stroke-width="1"/>
+
+    <!-- Measure dimension callout: 700 px column -->
+    <g stroke="var(--accent)" stroke-width="1.2">
+      <line x1="56" y1="104" x2="346" y2="104"/>
+      <line x1="56" y1="100" x2="56" y2="108"/>
+      <line x1="346" y1="100" x2="346" y2="108"/>
+    </g>
+    <text x="201" y="100" text-anchor="middle" font-family="var(--font-code)" font-size="10.5" fill="var(--accent)">43.75rem · 700 px</text>
+
+    <!-- Solid high-contrast headline, accent bar, and prose lines -->
+    <rect x="56" y="117" width="198" height="14" rx="1.5" fill="var(--foreground)"/>
+    <rect x="56" y="137" width="38" height="2.5" fill="var(--accent)"/>
+    <g fill="var(--text-muted)" fill-opacity="0.55">
+      <rect x="56" y="147" width="288" height="4.5" rx="1"/>
+      <rect x="56" y="157" width="268" height="4.5" rx="1"/>
+    </g>
+
+    <!-- Specimen code block matching light ink & dark recessed well -->
+    <rect x="56" y="172" width="290" height="64" rx="2" fill="var(--plate-code-bg)" stroke="var(--plate-code-stroke)" stroke-width="1.2"/>
+    <line x1="82" y1="172" x2="82" y2="236" stroke="var(--plate-code-rule)" stroke-width="1"/>
+    <g>
+      <rect x="92" y="182" width="58" height="5" rx="1" fill="var(--accent)"/>
+      <rect x="158" y="182" width="102" height="5" rx="1" fill="var(--plate-code-fg)" fill-opacity="0.88"/>
+      <rect x="104" y="196" width="136" height="5" rx="1" fill="var(--link)"/>
+      <rect x="104" y="210" width="96" height="5" rx="1" fill="var(--plate-code-fg)" fill-opacity="0.72"/>
+      <rect x="208" y="210" width="58" height="5" rx="1" fill="var(--warning)"/>
+      <rect x="92" y="224" width="72" height="4.5" rx="1" fill="var(--plate-code-fg)" fill-opacity="0.55"/>
+    </g>
+
+    <!-- Booktabs three-line table wireframe -->
+    <line x1="56" y1="248" x2="346" y2="248" stroke="var(--foreground)" stroke-opacity="0.75" stroke-width="1.6"/>
+    <line x1="56" y1="258" x2="346" y2="258" stroke="var(--border-soft)" stroke-width="0.9"/>
+    <line x1="56" y1="268" x2="346" y2="268" stroke="var(--foreground)" stroke-opacity="0.75" stroke-width="1.6"/>
+
+    <!-- Rail dimension callout: 224 px rail -->
+    <g stroke="var(--link)" stroke-width="1.2">
+      <line x1="374" y1="104" x2="492" y2="104"/>
+      <line x1="374" y1="100" x2="374" y2="108"/>
+      <line x1="492" y1="100" x2="492" y2="108"/>
+    </g>
+    <text x="433" y="100" text-anchor="middle" font-family="var(--font-code)" font-size="10.5" fill="var(--link)">224 px RAIL</text>
+
+    <!-- Sticky TOC wireframe with vernier -->
+    <line x1="374" y1="118" x2="374" y2="238" stroke="var(--border-soft)" stroke-width="1"/>
+    <line x1="374" y1="154" x2="374" y2="174" stroke="var(--accent)" stroke-width="2.6"/>
+    <g fill="var(--text-muted)" fill-opacity="0.5">
+      <rect x="386" y="122" width="74" height="4.5" rx="1"/>
+      <rect x="386" y="138" width="90" height="4.5" rx="1"/>
+      <rect x="386" y="160" width="88" height="6" rx="1" fill="var(--foreground)"/>
+      <rect x="394" y="178" width="66" height="4" rx="1"/>
+      <rect x="386" y="194" width="78" height="4.5" rx="1"/>
+      <rect x="386" y="210" width="62" height="4.5" rx="1"/>
+    </g>
+    <line x1="374" y1="248" x2="492" y2="248" stroke="var(--border)" stroke-width="1"/>
+    <text x="386" y="263" font-family="var(--font-code)" font-size="9.5" fill="var(--text-muted)">↑ Top</text>
+  </g>
+  <rect x="36" y="56" width="476" height="220" rx="2" fill="none" stroke="var(--border)"/>
+
+  <g clip-path="url(#bs-right-clip)">
+    <rect x="532" y="56" width="232" height="220" fill="var(--background)"/>
+    <text x="548" y="76" font-family="var(--font-code)" font-size="11.5" fill="var(--text-muted)">CSS @LAYER · 9 SCHEMES</text>
+    <line x1="548" y1="86" x2="748" y2="86" stroke="var(--border)" stroke-width="1"/>
+
+    <!-- Layered architecture rows with inverted semantic-tokens centerpiece -->
+    <g font-family="var(--font-code)" font-size="10.5">
+      <rect x="548" y="96" width="200" height="22" rx="1" fill="var(--surface)" stroke="var(--border)"/>
+      <text x="558" y="111" fill="var(--foreground)">01 · Markdown + KaTeX</text>
+
+      <rect x="548" y="124" width="200" height="22" rx="1" fill="var(--surface)" stroke="var(--border)"/>
+      <text x="558" y="139" fill="var(--foreground)">02 · Shiki + Mermaid</text>
+
+      <rect x="548" y="152" width="200" height="26" rx="1" fill="var(--plate-row-active-bg)" stroke="var(--plate-row-active-stroke)"/>
+      <rect x="548" y="152" width="4" height="26" fill="var(--accent)"/>
+      <text x="560" y="169" font-weight="700" fill="var(--plate-row-active-fg)">03 · Semantic Tokens</text>
+
+      <rect x="548" y="184" width="200" height="22" rx="1" fill="var(--surface)" stroke="var(--border)"/>
+      <text x="558" y="199" fill="var(--foreground)">04 · Astro SSG</text>
+
+      <!-- Dual-polarity swatch bar -->
+      <rect x="548" y="214" width="46" height="24" rx="1" fill="var(--plate-chip-bg)" stroke="var(--plate-chip-stroke)"/>
+      <text x="571" y="230" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--plate-chip-fg)">INK</text>
+
+      <rect x="600" y="214" width="46" height="24" rx="1" fill="var(--accent)"/>
+      <text x="623" y="230" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--accent-contrast)">ACC</text>
+
+      <rect x="652" y="214" width="46" height="24" rx="1" fill="var(--link)"/>
+      <text x="675" y="230" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--background)">LNK</text>
+
+      <rect x="704" y="214" width="44" height="24" rx="1" fill="var(--surface-muted)" stroke="var(--border-soft)"/>
+      <text x="726" y="230" text-anchor="middle" font-size="9.5" fill="var(--foreground)">SRF</text>
+    </g>
+
+    <text x="548" y="262" font-family="var(--font-code)" font-size="10.5" fill="var(--text-muted)">No UI framework</text>
+  </g>
+  <rect x="532" y="56" width="232" height="220" rx="2" fill="none" stroke="var(--border)"/>
+
+  <g font-family="var(--font-code)" font-size="12" fill="var(--text-muted)">
+    <circle cx="42" cy="298" r="4" fill="var(--accent)"/>
+    <text x="53" y="302">700 px Measure</text>
+    <circle cx="182" cy="298" r="4" fill="var(--link)"/>
+    <text x="193" y="302">224 px Rail</text>
+    <circle cx="304" cy="298" r="4" fill="var(--warning)"/>
+    <text x="315" y="302">Static MPA</text>
+    <text x="764" y="302" text-anchor="end">PLATE 02 · WEB</text>
+  </g>
+</svg>

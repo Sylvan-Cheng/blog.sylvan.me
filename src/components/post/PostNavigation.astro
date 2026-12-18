@@ -1,0 +1,115 @@
+---
+import type { Locale } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { t } from "@/i18n/utils";
+
+interface Props {
+  locale: Locale;
+  prevPost: {
+    title: string;
+    url: string;
+  } | null;
+  nextPost: {
+    title: string;
+    url: string;
+  } | null;
+}
+
+const { locale, prevPost, nextPost } = Astro.props;
+---
+
+{
+  (prevPost || nextPost) && (
+    <nav
+      class="post-nav"
+      aria-label={t(UI.nav.posts, locale)}
+      data-print-hide
+      data-pagefind-ignore
+    >
+      <div class="post-nav-slot">
+        {prevPost && (
+          <a class="post-nav-link" href={prevPost.url} rel="prev">
+            <span class="post-nav-label">
+              <span aria-hidden="true">←</span> {t(UI.post.prev, locale)}
+            </span>
+            <span class="post-nav-title">{prevPost.title}</span>
+          </a>
+        )}
+      </div>
+
+      <div class="post-nav-slot post-nav-slot-next">
+        {nextPost && (
+          <a
+            class="post-nav-link post-nav-link-next"
+            href={nextPost.url}
+            rel="next"
+          >
+            <span class="post-nav-label">
+              {t(UI.post.next, locale)} <span aria-hidden="true">→</span>
+            </span>
+            <span class="post-nav-title">{nextPost.title}</span>
+          </a>
+        )}
+      </div>
+    </nav>
+  )
+}
+
+<style>
+  @layer components {
+    .post-nav {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+      margin-top: var(--space-8);
+    }
+
+    .post-nav-link {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      color: var(--foreground);
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    @media (hover: hover) {
+      .post-nav-link:hover .post-nav-title {
+        color: var(--accent);
+      }
+    }
+
+    .post-nav-label {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    .post-nav-title {
+      font-size: var(--text-list-title);
+      font-weight: 700;
+      line-height: var(--leading-snug);
+      color: var(--foreground);
+      overflow-wrap: break-word;
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    @media (max-width: 639px) {
+      .post-nav-slot:empty {
+        display: none;
+      }
+    }
+
+    @media (min-width: 640px) {
+      .post-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .post-nav-slot-next {
+        text-align: end;
+      }
+
+      .post-nav-link-next {
+        align-items: flex-end;
+      }
+    }
+  }
+</style>

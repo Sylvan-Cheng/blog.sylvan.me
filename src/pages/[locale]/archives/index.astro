@@ -1,0 +1,81 @@
+---
+import PostList from "@/components/post/PostList.astro";
+import { localeStaticPaths } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { resolveLocale, t, tp } from "@/i18n/utils";
+import ArchiveHubLayout from "@/layouts/ArchiveHubLayout.astro";
+import { getLocalizedContent } from "@/lib/content/blogRepository";
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = resolveLocale(Astro.currentLocale);
+const { yearGroups } = await getLocalizedContent(locale);
+const title = t(UI.archives.title, locale);
+const desc = t(UI.archives.desc, locale);
+---
+
+<ArchiveHubLayout
+  locale={locale}
+  activeTab="archives"
+  title={title}
+  description={desc}
+  years={yearGroups.map((g) => g.year)}
+>
+  {
+    yearGroups.length > 0 ? (
+      <div class="archive-years">
+        {yearGroups.map((group) => (
+          <section id={`year-${group.year}`}>
+            <header class="archive-year-head">
+              <h2 class="archive-year-title">{group.year}</h2>
+              <span class="archive-year-count">
+                {tp(UI.archives.postCount, locale, group.posts.length)}
+              </span>
+            </header>
+            <PostList posts={group.posts} locale={locale} dateFormat="short" />
+          </section>
+        ))}
+      </div>
+    ) : (
+      <p class="archive-empty">{t(UI.posts.empty, locale)}</p>
+    )
+  }
+</ArchiveHubLayout>
+
+<style>
+  @layer components {
+    .archive-years {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-10);
+    }
+
+    .archive-year-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding-bottom: var(--space-3);
+      margin-bottom: var(--space-4);
+      border-bottom: var(--border-w) solid var(--border);
+    }
+
+    .archive-year-title {
+      font-size: var(--text-h2);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: var(--leading-tight);
+      color: var(--foreground);
+    }
+
+    .archive-year-count {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .archive-empty {
+      font-size: var(--text-base);
+      color: var(--text-muted);
+    }
+  }
+</style>

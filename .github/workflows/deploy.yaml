@@ -1,0 +1,110 @@
+name: Deploy
+
+on:
+  push:
+    branches: ["main"]
+    paths-ignore:
+      - "README.md"
+      - "LICENSE"
+      - ".gitignore"
+      - ".gitattributes"
+      - ".env.example"
+      - ".githooks/**"
+      - "giscus.json"
+  pull_request:
+    branches: ["main"]
+    paths-ignore:
+      - "README.md"
+      - "LICENSE"
+      - ".gitignore"
+      - ".gitattributes"
+      - ".env.example"
+      - ".githooks/**"
+      - "giscus.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: verify-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm & Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check & Test
+        run: |
+          pnpm run check
+          pnpm run test
+
+      - name: Build & Verify
+        env:
+          PUBLIC_GOOGLE_SITE_VERIFICATION: dkAat9gMwLx3qEjtwNz0fhHY5MPfSkmR0poDvVRel0Q
+        run: pnpm run build
+
+      - name: Upload site artifact
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-dist
+          path: dist
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Download site artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-dist
+          path: dist
+
+      - name: Deploy to VPS
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          REMOTE_HOST: ${{ secrets.SERVER_IP }}
+          # Pinned ED25519 host public key for the production VPS (port 2222; SHA256:vHt8dIcy4EVuXOavoV3/JvYFqSVEhglLbBiPjgxc7H8).
+          # Written directly to known_hosts to avoid an extra preauth ssh-keyscan round-trip (and OpenSSH 10 KEX quirks in older ssh-keyscan).
+          EXPECTED_HOST_PUBKEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJV+++H5Nn6foUAqovc5h+UbXrNHUxg9JELUDitmzlMk
+          # Production Caddy serves blog.sylvan.me from /srv/blog.sylvan.me/ (owned by github:github).
+          DEPLOY_TARGET: /srv/blog.sylvan.me/
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${SSH_PRIVATE_KEY:?SERVER_SSH_KEY secret is required}"
+          : "${REMOTE_HOST:?SERVER_IP secret is required}"
+          test -f dist/index.html
+
+          install -d -m 700 "$HOME/.ssh"
+          trap 'rm -f "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > "$HOME/.ssh/deploy_key"
+          printf '[%s]:2222 %s\n' "$REMOTE_HOST" "$EXPECTED_HOST_PUBKEY" > "$HOME/.ssh/known_hosts"
+
+          rsync -avz --delay-updates --delete-after \
+            --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
+            -e "ssh -T -p 2222 -i $HOME/.ssh/deploy_key -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o IdentitiesOnly=yes -o BatchMode=yes" \
+            dist/ "github@${REMOTE_HOST}:${DEPLOY_TARGET}"

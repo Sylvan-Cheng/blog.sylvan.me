@@ -1,0 +1,27 @@
+---
+import ProjectList from "@/components/portfolio/ProjectList.astro";
+import { localeStaticPaths } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { resolveLocale, t } from "@/i18n/utils";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { getProjects } from "@/lib/content/projectRepository";
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = resolveLocale(Astro.currentLocale);
+const projects = await getProjects(locale);
+const title = t(UI.projects.title, locale);
+const desc = t(UI.projects.desc, locale);
+---
+
+<SiteLayout
+  title={title}
+  description={desc}
+  locale={locale}
+  activeSection="projects"
+  pageTitle={title}
+  pageDesc={desc}
+  wide={true}
+>
+  <ProjectList projects={projects} locale={locale} />
+</SiteLayout>

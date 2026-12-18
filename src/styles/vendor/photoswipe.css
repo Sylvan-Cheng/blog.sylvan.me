@@ -1,0 +1,114 @@
+/*
+ * Theme overlay for PhotoSwipe v5, injected strictly after `photoswipe/style.css`
+ * by `src/client/lightbox.ts`. Intentionally unlayered (matching PhotoSwipe's own
+ * stylesheet) with `:root` specificity so no `!important` is needed.
+ */
+:root .pswp {
+  --pswp-bg: var(--background);
+  --pswp-error-text-color: var(--foreground);
+  --pswp-icon-color: var(--foreground);
+  --pswp-icon-color-secondary: var(--foreground);
+  --pswp-icon-stroke-color: transparent;
+  --pswp-icon-stroke-width: 0;
+  --pswp-placeholder-bg: var(--surface-muted);
+}
+
+:root .pswp__button {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: var(--space-2) var(--space-1);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-xs);
+  background-color: color-mix(in srgb, var(--background) 86%, transparent);
+  box-shadow: none;
+  color: var(--foreground);
+  opacity: 1;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  :root .pswp__button:hover {
+    border-color: var(--accent);
+    background-color: color-mix(in srgb, var(--surface-muted) 90%, transparent);
+    box-shadow: none;
+    color: var(--accent);
+    opacity: 1;
+  }
+}
+
+:root .pswp__button:active,
+:root .pswp__button:focus-visible {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--surface-muted) 90%, transparent);
+  box-shadow: none;
+  color: var(--accent);
+  opacity: 1;
+}
+
+:root .pswp__button:focus-visible {
+  outline: var(--border-strong-w) solid var(--focus);
+  outline-offset: var(--space-05);
+}
+
+:root .pswp__button:disabled {
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+:root .pswp__button .pswp__icn {
+  top: 50%;
+  left: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  fill: none;
+  color: currentcolor;
+  stroke: currentcolor;
+  transform: translate(-50%, -50%);
+}
+
+:root .pswp__icn-shadow {
+  display: none;
+}
+
+:root .pswp-zoom-out,
+:root .pswp--zoomed-in .pswp-zoom-in {
+  display: none;
+}
+
+:root .pswp--zoomed-in .pswp-zoom-out {
+  display: block;
+}
+
+:root .pswp__button--close {
+  margin-inline-end: var(--space-2);
+}
+
+:root .pswp__button--arrow {
+  top: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: -1.375rem;
+}
+
+:root .pswp__button--arrow .pswp__icn {
+  left: 50%;
+  right: auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+
+:root .pswp__button--arrow--prev {
+  left: var(--space-4);
+}
+
+:root .pswp__button--arrow--next {
+  right: var(--space-4);
+}

@@ -1,0 +1,83 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { GetStaticPathsOptions, Page } from "astro";
+import PostList from "@/components/post/PostList.astro";
+import Pagination from "@/components/ui/Pagination.astro";
+import { SITE } from "@/config";
+import { LOCALE_META, LOCALES, type Locale } from "@/i18n/config";
+import { translateTag } from "@/i18n/tags";
+import { UI } from "@/i18n/ui";
+import { resolveLocale, t, tp } from "@/i18n/utils";
+import ArchiveHubLayout from "@/layouts/ArchiveHubLayout.astro";
+import { getLocalizedContentIndex } from "@/lib/content/blogRepository";
+
+interface Props {
+  page: Page<CollectionEntry<"blog">>;
+  tagName: string;
+  hreflangs: Partial<Record<Locale, string>>;
+}
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const contentByLocale = await getLocalizedContentIndex();
+
+  return LOCALES.flatMap((locale) =>
+    contentByLocale[locale].tags.flatMap(({ tag, tagName, posts }) =>
+      paginate(posts, {
+        params: { locale, tag },
+        props: { tagName },
+        pageSize: SITE.postPerPage,
+      }).map((entry) => {
+        const pageNum = entry.props.page.currentPage;
+        const hreflangs: Partial<Record<Locale, string>> = {};
+        for (const target of LOCALES) {
+          const match = contentByLocale[target].tags.find((g) => g.tag === tag);
+          if (!match) continue;
+          const totalPages = Math.max(
+            1,
+            Math.ceil(match.posts.length / SITE.postPerPage),
+          );
+          if (pageNum === 1) {
+            hreflangs[target] = `/${target}/tags/${tag}/`;
+          } else if (totalPages >= pageNum) {
+            hreflangs[target] = `/${target}/tags/${tag}/${pageNum}/`;
+          }
+        }
+        return {
+          ...entry,
+          props: { ...entry.props, hreflangs },
+        };
+      }),
+    ),
+  );
+}
+
+const locale = resolveLocale(Astro.currentLocale);
+const tag = Astro.params.tag ?? "";
+const { page, tagName, hreflangs } = Astro.props;
+const displayTag = translateTag(tag, "en", locale) ?? tagName;
+const desc = tp(UI.tags.descFiltered, locale, displayTag);
+const baseTitle = `${t(UI.tags.label, locale)}${LOCALE_META[locale].colon}${displayTag}`;
+const title =
+  page.currentPage > 1
+    ? `${baseTitle} (${tp(UI.pagination.pageOf, locale, { current: page.currentPage, total: page.lastPage })})`
+    : baseTitle;
+---
+
+<ArchiveHubLayout
+  locale={locale}
+  activeTab="tags"
+  title={title}
+  description={desc}
+  hreflangs={hreflangs}
+  parent={{ label: t(UI.tags.label, locale), href: `/${locale}/tags/` }}
+  pageTitle={displayTag}
+  pageDesc={desc}
+>
+  <PostList
+    posts={page.data}
+    locale={locale}
+    showSummary={true}
+    dateFormat="full"
+  />
+  <Pagination page={page} locale={locale} />
+</ArchiveHubLayout>

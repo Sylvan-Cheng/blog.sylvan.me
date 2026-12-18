@@ -1,0 +1,201 @@
+---
+import { SITE } from "@/config";
+import { localeStaticPaths } from "@/i18n/config";
+import { getSeriesLabel } from "@/i18n/seriesLabels";
+import { UI } from "@/i18n/ui";
+import { resolveLocale, t, tp } from "@/i18n/utils";
+import ArchiveHubLayout from "@/layouts/ArchiveHubLayout.astro";
+import { getLocalizedContent } from "@/lib/content/blogRepository";
+import { getPostUrl } from "@/lib/content/contentIdentity";
+import { formatNumericDate } from "@/lib/content/postDateDisplay";
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = resolveLocale(Astro.currentLocale);
+const { seriesGroups } = await getLocalizedContent(locale);
+const title = t(UI.series.title, locale);
+const desc = t(UI.series.desc, locale);
+---
+
+<ArchiveHubLayout
+  locale={locale}
+  activeTab="series"
+  title={title}
+  description={desc}
+>
+  <div class="series-list">
+    {
+      seriesGroups.length > 0 ? (
+        seriesGroups.map((series) => (
+          <section>
+            <header class="series-head">
+              <h2 class="series-title">{getSeriesLabel(series.key, locale)}</h2>
+              <p class="series-meta">
+                <span>{tp(UI.series.postCount, locale, series.count)}</span>
+                <span class="series-sep" aria-hidden="true">
+                  ·
+                </span>
+                <span>
+                  {t(UI.series.updated, locale)}{" "}
+                  <time
+                    class="num"
+                    datetime={series.updatedAt.toISOString()}
+                  >
+                    {formatNumericDate(
+                      series.updatedAt,
+                      series.updatedTimezone ?? SITE.timezone,
+                    )}
+                  </time>
+                </span>
+              </p>
+            </header>
+            <ol class="series-items">
+              {series.posts.map((post, index) => (
+                <li class="series-item">
+                  <span class="series-index num">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <div class="series-row">
+                      <a
+                        class="series-link"
+                        href={getPostUrl(post, locale)}
+                      >
+                        {post.data.title}
+                      </a>
+                      <time
+                        class="series-date num"
+                        datetime={post.data.pubDatetime.toISOString()}
+                      >
+                        {formatNumericDate(
+                          post.data.pubDatetime,
+                          post.data.timezone ?? SITE.timezone,
+                        )}
+                      </time>
+                    </div>
+                    <p class="series-desc">{post.data.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      ) : (
+        <p class="series-empty">{t(UI.series.empty, locale)}</p>
+      )
+    }
+  </div>
+</ArchiveHubLayout>
+
+<style>
+  @layer components {
+    .series-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-10);
+    }
+
+    .series-head {
+      padding-bottom: var(--space-3);
+      margin-bottom: var(--space-4);
+      border-bottom: var(--border-w) solid var(--border);
+    }
+
+    .series-title {
+      font-size: var(--text-h2);
+      font-weight: 700;
+      line-height: var(--leading-tight);
+      color: var(--foreground);
+    }
+
+    .series-meta {
+      margin-top: var(--space-1);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .series-sep {
+      color: var(--border-soft);
+    }
+
+    .series-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .series-item {
+      display: grid;
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      gap: var(--space-3);
+      padding-block: var(--space-4);
+      border-bottom: var(--border-w) solid var(--border);
+    }
+
+    .series-item:first-child {
+      padding-top: 0;
+    }
+
+    .series-item:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .series-index {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      padding-top: var(--space-05);
+    }
+
+    .series-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    @media (max-width: 639px) {
+      .series-row {
+        flex-direction: column;
+        gap: var(--space-1);
+      }
+    }
+
+    .series-link {
+      font-size: var(--text-base);
+      font-weight: 700;
+      line-height: var(--leading-snug);
+      color: var(--foreground);
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    @media (hover: hover) {
+      .series-link:hover {
+        color: var(--accent);
+      }
+    }
+
+    .series-date {
+      flex-shrink: 0;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .series-desc {
+      max-width: var(--measure);
+      margin-top: var(--space-1);
+      font-size: var(--text-meta);
+      line-height: var(--leading-normal);
+      color: var(--text-secondary);
+    }
+
+    .series-empty {
+      font-size: var(--text-base);
+      color: var(--text-muted);
+    }
+  }
+</style>

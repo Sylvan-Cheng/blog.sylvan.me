@@ -1,0 +1,208 @@
+@layer print {
+  @media print {
+    @page {
+      margin: 18mm 20mm;
+    }
+
+    * {
+      print-color-adjust: exact;
+    }
+
+    /* Reset both light and dark themes to crisp B&W paper tokens (zero hex/named colors) */
+    :root,
+    html,
+    html[data-theme="dark"] {
+      --background: Canvas;
+      --surface: Canvas;
+      --surface-muted: color-mix(in srgb, CanvasText 6%, Canvas);
+      --surface-raised: Canvas;
+      --surface-well: Canvas;
+      --foreground: CanvasText;
+      --text-secondary: color-mix(in srgb, CanvasText 80%, Canvas);
+      --text-muted: color-mix(in srgb, CanvasText 60%, Canvas);
+      --accent: color-mix(in srgb, CanvasText 80%, Canvas);
+      --accent-contrast: Canvas;
+      --link: CanvasText;
+      --focus: CanvasText;
+      --important: CanvasText;
+      --info: CanvasText;
+      --success: CanvasText;
+      --warning: CanvasText;
+      --danger: CanvasText;
+      --border: color-mix(in srgb, CanvasText 32%, Canvas);
+      --border-soft: color-mix(in srgb, CanvasText 20%, Canvas);
+      --selection: color-mix(in srgb, CanvasText 12%, Canvas);
+      --selection-foreground: CanvasText;
+
+      color-scheme: light;
+    }
+
+    /* Hide non-content UI chrome */
+    [data-print-hide],
+    .code-rail-edge,
+    .code-rail-mid,
+    .line-number,
+    .prose .heading-link,
+    .prose a[data-footnote-backref] {
+      display: none;
+    }
+
+    html {
+      scrollbar-gutter: auto;
+      font-size: 11pt;
+    }
+
+    body {
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .container,
+    .container-wide {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .post-grid,
+    .page-grid {
+      display: block;
+    }
+
+    .post-header {
+      max-width: none;
+      margin-inline: 0;
+      margin-bottom: var(--space-6);
+    }
+
+    .post-column,
+    .post-header-inner,
+    .prose {
+      max-width: none;
+    }
+
+    .post-meta-mobile-only {
+      display: block;
+    }
+
+    /* Remove dark-mode image dimming on paper */
+    html[data-theme="dark"] .prose img {
+      filter: none;
+    }
+
+    .prose a {
+      text-decoration: underline;
+    }
+
+    .prose .markdown-table-scroll,
+    .prose .katex-display {
+      overflow: visible;
+    }
+
+    .prose table {
+      width: 100%;
+    }
+
+    .prose table code {
+      overflow-wrap: anywhere;
+    }
+
+    /* Append URLs for genuine external text links inside prose, excluding lightbox image URLs */
+    .prose a[href^="http"]:not([data-lightbox])::after {
+      content: " (" attr(href) ")";
+      font-size: 0.8em;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    /* Expand collapsed code blocks cleanly on paper; allow multi-page code breaks */
+    .prose pre.astro-code {
+      background: transparent;
+      color: var(--foreground);
+      border: 0;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+    }
+
+    .prose pre.astro-code .code-top-rail {
+      height: auto;
+      margin-bottom: var(--space-1);
+    }
+
+    .prose pre.astro-code .code-top-rail:has(> .code-label[hidden]) {
+      display: none;
+    }
+
+    .prose pre.astro-code .code-label {
+      height: auto;
+      line-height: 1.4;
+      padding-inline: 0;
+      background: transparent;
+    }
+
+    .prose pre.astro-code .code-body {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .prose pre.astro-code .code-body > code,
+    .prose pre.astro-code > code {
+      max-height: none;
+      overflow: visible;
+      padding: var(--space-3) 0;
+      background: transparent;
+      border: 0;
+      border-top: var(--border-w) solid var(--border);
+      border-bottom: var(--border-w) solid var(--border);
+      border-radius: 0;
+    }
+
+    .prose pre.astro-code code span:not(.line-number) {
+      color: inherit;
+    }
+
+    .prose pre.astro-code .line {
+      width: 100%;
+      padding-inline: 0;
+      text-indent: 0;
+    }
+
+    .prose pre.astro-code.has-diff .line {
+      padding-inline-start: 1.125rem;
+    }
+
+    .prose pre.astro-code .line.diff::before {
+      inset-inline-start: var(--space-1);
+    }
+
+    /* Pagination controls */
+    h1,
+    h2,
+    h3,
+    h4 {
+      break-after: avoid;
+    }
+
+    p,
+    li,
+    blockquote {
+      orphans: 3;
+      widows: 3;
+    }
+
+    thead {
+      display: table-header-group;
+    }
+
+    figure,
+    tr,
+    blockquote {
+      break-inside: avoid;
+    }
+
+    *:focus {
+      outline: none;
+    }
+  }
+}

@@ -1,0 +1,23 @@
+---
+import type { Locale } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { t } from "@/i18n/utils";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<template
+  data-lightbox-labels
+  data-close={t(UI.lightbox.close, locale)}
+  data-zoom={t(UI.lightbox.zoom, locale)}
+  data-prev={t(UI.lightbox.prev, locale)}
+  data-next={t(UI.lightbox.next, locale)}
+  data-error={t(UI.lightbox.error, locale)}></template>
+
+<script>
+  import "@/client/lightbox";
+</script>

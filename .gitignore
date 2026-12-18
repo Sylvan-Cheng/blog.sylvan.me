@@ -1,0 +1,11 @@
+dist/
+.astro/
+node_modules/
+.env
+.env.*
+!.env.example
+src/generated/theme.css
+public/giscus/
+public/favicon.svg
+.DS_Store
+*.log

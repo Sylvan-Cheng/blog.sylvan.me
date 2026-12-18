@@ -1,0 +1,73 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { GetStaticPathsOptions, Page } from "astro";
+import PostList from "@/components/post/PostList.astro";
+import Pagination from "@/components/ui/Pagination.astro";
+import { SITE } from "@/config";
+import { LOCALES, type Locale } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { resolveLocale, t, tp } from "@/i18n/utils";
+import ArchiveHubLayout from "@/layouts/ArchiveHubLayout.astro";
+import { getLocalizedContentIndex } from "@/lib/content/blogRepository";
+
+interface Props {
+  page: Page<CollectionEntry<"blog">>;
+  hreflangs: Partial<Record<Locale, string>>;
+}
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const contentByLocale = await getLocalizedContentIndex();
+
+  return LOCALES.flatMap((locale) =>
+    paginate(contentByLocale[locale].posts, {
+      params: { locale },
+      pageSize: SITE.postPerPage,
+    }).map((entry) => {
+      const pageNum = entry.props.page.currentPage;
+      const hreflangs: Partial<Record<Locale, string>> = {};
+      for (const target of LOCALES) {
+        const totalPages = Math.max(
+          1,
+          Math.ceil(contentByLocale[target].posts.length / SITE.postPerPage),
+        );
+        if (pageNum === 1) {
+          hreflangs[target] = `/${target}/posts/`;
+        } else if (totalPages >= pageNum) {
+          hreflangs[target] = `/${target}/posts/${pageNum}/`;
+        }
+      }
+      return {
+        ...entry,
+        props: { ...entry.props, hreflangs },
+      };
+    }),
+  );
+}
+
+const locale = resolveLocale(Astro.currentLocale);
+const { page, hreflangs } = Astro.props;
+const baseTitle = t(UI.posts.title, locale);
+const title =
+  page.currentPage > 1
+    ? `${baseTitle} (${tp(UI.pagination.pageOf, locale, { current: page.currentPage, total: page.lastPage })})`
+    : baseTitle;
+const desc = t(UI.posts.desc, locale);
+---
+
+<ArchiveHubLayout
+  locale={locale}
+  activeTab="posts"
+  title={title}
+  description={desc}
+  hreflangs={hreflangs}
+  pageTitle={baseTitle}
+  pageDesc={desc}
+>
+  <PostList
+    posts={page.data}
+    locale={locale}
+    showSummary={true}
+    dateFormat="full"
+  />
+  <Pagination page={page} locale={locale} />
+</ArchiveHubLayout>

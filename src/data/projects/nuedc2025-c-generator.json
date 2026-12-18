@@ -1,0 +1,37 @@
+{
+  "year": 2025,
+  "order": 1,
+  "status": "maintained",
+  "stack": ["Python", "SVG/PDF", "YOLO", "CLI"],
+  "plate": "nuedc2025",
+  "coverAlt": {
+    "zh": "2025 电赛 C 题 A4 标准 20 mm 边框测试目标物（带数字重叠与旋转方块）与 64/128/256 px 多尺度 YOLO 裁切样本示意图",
+    "en": "NUEDC 2025 Problem C A4 test targets with 20 mm border (overlapping numbered and rotated squares) alongside 64/128/256 px multi-scale YOLO digit crops",
+    "ja": "2025 年 NUEDC 課題 C の A4 20 mm 枠テストターゲット（番号付き重なり・回転正方形）と 64/128/256 px マルチスケール YOLO 切り出しサンプル図",
+    "ru": "Эталонные мишени A4 с рамкой 20 мм для задачи C NUEDC 2025 (пронумерованные перекрывающиеся и повёрнутые квадраты) и разномасштабные фрагменты 64/128/256 px для YOLO"
+  },
+  "title": {
+    "zh": "nuedc2025-c-generator",
+    "en": "nuedc2025-c-generator",
+    "ja": "nuedc2025-c-generator",
+    "ru": "nuedc2025-c-generator"
+  },
+  "subtitle": {
+    "zh": "2025 电赛 C 题（国一）单目视觉标准测试图案与 YOLO 数据集生成器",
+    "en": "Standard A4 target & YOLO digit dataset generator for NUEDC 2025 Problem C (National First Prize)",
+    "ja": "2025 年 NUEDC 課題 C（全国一等賞）単眼視計測向け A4 テストパターン・YOLO データセット生成器",
+    "ru": "Генератор эталонных мишеней A4 и датасета цифр для YOLO по задаче C NUEDC 2025 (национальный диплом I степени)"
+  },
+  "summary": {
+    "zh": "按 2025 全国大学生电子设计竞赛 C 题规格，批量生成 A4 规格（20 mm 边框）的 SVG/PDF 测试目标物，覆盖 3 种基本图形、4 类发挥部分目标物与 3 级练习集，并同步合成 64/128/256 px 多尺度 YOLO 数字识别训练数据集。",
+    "en": "Generates print-ready A4 (210×297 mm, 20 mm border) SVG/PDF test targets for NUEDC 2025 Problem C — covering 3 basic shapes, 4 extended target types, and tiered practice sets — plus a multi-scale (64/128/256 px) YOLO digit dataset with synthetic camera jitter and noise.",
+    "ja": "2025 年全国大学生電子設計コンテスト課題 C の仕様に基づき、印刷用 A4（210×297 mm・20 mm 枠）の SVG/PDF 標準ターゲット（基本 3 種・発展 4 種・練習用 3 段階）と、マルチスケール（64/128/256 px）の YOLO 数字認識学習データセットを一括生成します。",
+    "ru": "По спецификации задачи C NUEDC 2025 пакетно создаёт готовые к печати мишени A4 (210×297 мм, рамка 20 мм) в SVG/PDF (3 базовые фигуры, 4 типа расширенных мишеней и тренировочные наборы), а также разномасштабный датасет цифр 64/128/256 px для обучения YOLO."
+  },
+  "links": [
+    {
+      "kind": "github",
+      "href": "https://github.com/Sylvan-Cheng/nuedc2025-c-generator"
+    }
+  ]
+}

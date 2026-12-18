@@ -1,0 +1,92 @@
+---
+import { SITE } from "@/config";
+import { LOCALE_META, type Locale } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { t } from "@/i18n/utils";
+import { SCHEMES } from "@/theme/registry";
+import { getGiscusAssets } from "@/theme/render";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const scheme = SCHEMES[SITE.themeScheme];
+const giscusAssets = getGiscusAssets(SITE.themeScheme);
+const lightTheme = new URL(giscusAssets.light.href, SITE.website).href;
+const darkTheme = new URL(giscusAssets.dark.href, SITE.website).href;
+const fallbackLightTheme = scheme.giscusFallback.light;
+const fallbackDarkTheme = scheme.giscusFallback.dark;
+
+const term =
+  Astro.url.pathname
+    .replace(new RegExp(`^/${locale}/`), "/")
+    .replace(/\/+$/, "") || "/";
+---
+
+{
+  SITE.giscus.enabled && (
+    <section class="giscus-section" data-print-hide data-pagefind-ignore>
+      <div
+        class="giscus"
+        data-giscus
+        data-repo={SITE.giscus.repo}
+        data-repo-id={SITE.giscus.repoId}
+        data-category={SITE.giscus.category}
+        data-category-id={SITE.giscus.categoryId}
+        data-mapping={SITE.giscus.mapping}
+        data-term={term}
+        data-strict={SITE.giscus.strict ? "1" : "0"}
+        data-reactions-enabled={SITE.giscus.reactionsEnabled}
+        data-emit-metadata={SITE.giscus.emitMetadata ? "1" : "0"}
+        data-input-position={SITE.giscus.inputPosition}
+        data-light-theme={lightTheme}
+        data-dark-theme={darkTheme}
+        data-fallback-light-theme={fallbackLightTheme}
+        data-fallback-dark-theme={fallbackDarkTheme}
+        data-loading-label={t(UI.comments.loading, locale)}
+        data-error-label={t(UI.comments.error, locale)}
+        data-lang={LOCALE_META[locale].giscusLang}
+      />
+      <p class="giscus-status" data-giscus-status hidden></p>
+      <script>
+        import "@/client/giscus";
+      </script>
+    </section>
+  )
+}
+
+<style>
+  @layer components {
+    .giscus-section {
+      position: relative;
+    }
+
+    .giscus-section[data-giscus-state] {
+      margin-top: var(--space-12);
+    }
+
+    .giscus-section[data-giscus-state="loading"] {
+      min-height: 10rem;
+    }
+
+    .giscus-status {
+      margin: 0;
+      padding: var(--space-5) var(--space-4);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-xs);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .giscus-section[data-giscus-state="loading"] .giscus-status:not([hidden]) {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+  }
+</style>

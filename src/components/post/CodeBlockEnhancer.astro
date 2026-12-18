@@ -1,0 +1,84 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import type { Locale } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { t } from "@/i18n/utils";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<template data-code-header-template>
+  <div class="code-top-rail">
+    <span class="code-rail-edge code-rail-start" aria-hidden="true"></span>
+    <span class="code-label" data-code-label></span>
+    <span class="code-rail-mid" aria-hidden="true"></span>
+    <div class="code-actions" data-print-hide>
+      <button
+        type="button"
+        class="code-action-btn"
+        data-code-wrap
+        data-wrapped="false"
+        aria-label={t(UI.codeBlock.enableWrap, locale)}
+        title={t(UI.codeBlock.enableWrap, locale)}
+        data-label-wrap={t(UI.codeBlock.wrap, locale)}
+        data-label-wrapped={t(UI.codeBlock.wrapped, locale)}
+        data-label-enable={t(UI.codeBlock.enableWrap, locale)}
+        data-label-disable={t(UI.codeBlock.disableWrap, locale)}
+      >
+        {t(UI.codeBlock.wrap, locale)}
+      </button>
+      <span class="code-action-sep" aria-hidden="true">·</span>
+      <button
+        type="button"
+        class="code-action-btn"
+        data-code-copy
+        data-copy-state="idle"
+        aria-label={t(UI.codeBlock.copy, locale)}
+        data-label-copy={t(UI.codeBlock.copy, locale)}
+        data-label-copied={t(UI.codeBlock.copied, locale)}
+        data-label-error={t(UI.codeBlock.copyError, locale)}
+        data-label-error-live={t(UI.post.copyError, locale)}
+      >
+        {t(UI.codeBlock.copy, locale)}
+      </button>
+      <span class="sr-only" aria-live="polite" data-code-live></span>
+    </div>
+    <span class="code-rail-edge code-rail-end" aria-hidden="true"></span>
+  </div>
+</template>
+
+<template data-code-fold-template>
+  <div class="code-bottom-rail" data-code-fold-rail data-print-hide hidden>
+    <span class="code-rail-edge code-rail-b-start" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="code-fold-btn"
+      data-code-fold
+      aria-expanded="false"
+      data-label-expand={t(UI.codeBlock.expand, locale)}
+      data-label-collapse={t(UI.codeBlock.collapse, locale)}
+      data-label-total={t(UI.codeBlock.linesTotal, locale)}
+    >
+      <span class="code-fold-action" data-code-fold-label>
+        {t(UI.codeBlock.expand, locale)}
+      </span>
+      <span class="code-fold-sep" data-code-fold-sep aria-hidden="true">·</span>
+      <span class="code-fold-meta" data-code-fold-meta></span>
+      <Icon
+        name="chevron-down"
+        size={13}
+        strokeWidth={1.8}
+        class="code-fold-icon"
+      />
+    </button>
+    <span class="code-rail-mid code-rail-b-mid" aria-hidden="true"></span>
+  </div>
+</template>
+
+<script>
+  import "@/client/code-block";
+</script>

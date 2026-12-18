@@ -1,0 +1,37 @@
+{
+  "year": 2026,
+  "order": 2,
+  "status": "maintained",
+  "stack": ["Astro", "TypeScript", "CSS", "Pagefind"],
+  "plate": "blog-sylvan-me",
+  "coverAlt": {
+    "zh": "blog.sylvan.me 版式与静态构建架构示意图：700 px 正文主栏、224 px 右侧目录与分层 CSS 构建流程",
+    "en": "Editorial architecture schematic for blog.sylvan.me: 700 px reading measure, 224 px TOC rail, and layered CSS static build pipeline",
+    "ja": "blog.sylvan.me の組版・静的ビルド構成図：700 px 本文カラム、224 px 目次レール、階層化 CSS パイプライン",
+    "ru": "Схема архитектуры вёрстки blog.sylvan.me: основная колонка текста 700 px, боковая панель оглавления 224 px и статический конвейер CSS"
+  },
+  "title": {
+    "zh": "blog.sylvan.me",
+    "en": "blog.sylvan.me",
+    "ja": "blog.sylvan.me",
+    "ru": "blog.sylvan.me"
+  },
+  "subtitle": {
+    "zh": "多语言静态个人博客与排版系统",
+    "en": "Multilingual static personal blog with a semantic typography system",
+    "ja": "多言語対応の静的個人ブログとセマンティック組版システム",
+    "ru": "Многоязычный статический блог с семантической системой типографики"
+  },
+  "summary": {
+    "zh": "基于 Astro 原生多页架构搭建的个人博客，不引入前端框架运行时，集成语义化 CSS 变量、KaTeX 公式、构建期 Mermaid 渲染与 Pagefind 静态搜索。",
+    "en": "A personal blog built on Astro's native MPA architecture — no client-side UI framework, semantic design tokens, KaTeX math, build-time Mermaid diagrams, and static Pagefind search.",
+    "ja": "Astro のネイティブ MPA アーキテクチャで構築した個人ブログ。クライアント側の UI フレームワーク不要（ゼロランタイム）で、セマンティックトークン、KaTeX 数式、ビルド時 Mermaid 描画、Pagefind 検索を備えています。",
+    "ru": "Личное пространство для заметок на базе нативной MPA-архитектуры Astro без клиентских фреймворков: семантические токены, формулы KaTeX, сборка диаграмм Mermaid и статический поиск Pagefind."
+  },
+  "links": [
+    {
+      "kind": "github",
+      "href": "https://github.com/Sylvan-Cheng/blog.sylvan.me"
+    }
+  ]
+}

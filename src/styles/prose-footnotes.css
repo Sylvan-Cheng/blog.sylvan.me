@@ -1,0 +1,167 @@
+@layer prose {
+  .prose a[data-footnote-ref],
+  .prose a[data-footnote-backref] {
+    position: relative;
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .prose a[data-footnote-ref] {
+    padding-inline: 0.125em;
+    color: var(--link);
+  }
+
+  .prose a[data-footnote-backref] {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  @media (pointer: coarse) {
+    .prose a[data-footnote-ref]::after,
+    .prose a[data-footnote-backref]::after {
+      content: "";
+      position: absolute;
+      inset: -0.625rem -0.5rem;
+    }
+  }
+
+  @media (hover: hover) {
+    .prose a[data-footnote-ref]:hover,
+    .prose a[data-footnote-backref]:hover {
+      color: var(--accent);
+    }
+  }
+
+  .prose > hr:has(+ .footnotes) {
+    display: none;
+  }
+
+  /* Footnotes (Bringhurst short rule + visible localized micro-heading) */
+  .prose .footnotes {
+    margin-top: var(--space-10);
+    padding-top: 0;
+    border-top: 0;
+    font-size: var(--text-meta);
+    color: var(--text-secondary);
+  }
+
+  .prose .footnotes::before {
+    content: "";
+    display: block;
+    width: var(--rule-short-w);
+    height: 0;
+    margin-bottom: var(--space-4);
+    border-top: var(--border-w) solid var(--border-soft);
+    background: transparent;
+  }
+
+  .prose .footnotes > h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: var(--leading-snug);
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .prose .footnotes ol {
+    padding-inline-start: 1.375rem;
+    line-height: var(--leading-normal);
+  }
+
+  .prose .footnotes li {
+    padding-inline: var(--space-1);
+    margin-inline: 0;
+    border-radius: var(--radius-xs);
+  }
+
+  @keyframes footnote-target-glow {
+    0% {
+      background-color: color-mix(in oklab, var(--selection) 65%, transparent);
+    }
+
+    100% {
+      background-color: transparent;
+    }
+  }
+
+  .prose .footnotes li:target {
+    animation: footnote-target-glow 850ms var(--ease-standard);
+  }
+
+  /* Flat, shadowless 1px native Popover for in-place footnote peek */
+  .footnote-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    max-width: min(24rem, calc(100vw - var(--gutter) * 2));
+    max-height: min(60dvh, 22rem);
+    overflow-y: auto;
+    border: var(--border-w) solid var(--border-soft);
+    border-radius: var(--radius-xs);
+    background-color: var(--surface-float);
+    color: var(--foreground);
+    box-shadow: none;
+    font-size: var(--text-meta);
+    line-height: var(--leading-normal);
+  }
+
+  .footnote-popover:focus-visible {
+    outline: var(--border-strong-w) solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  .footnote-popover-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-1);
+    font-size: var(--text-xs);
+  }
+
+  .footnote-popover-index {
+    font-family: var(--font-code);
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .footnote-popover-jump {
+    position: relative;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  @media (pointer: coarse) {
+    .footnote-popover-jump::after {
+      content: "";
+      position: absolute;
+      inset: -0.5rem -0.375rem;
+    }
+  }
+
+  @media (hover: hover) {
+    .footnote-popover-jump:hover {
+      color: var(--accent);
+    }
+  }
+
+  /* Preserve full .prose inline formatting (code, strong, links, math) at compact popover scale */
+  .prose.footnote-popover-body {
+    font-size: var(--text-meta);
+    line-height: var(--leading-normal);
+    color: var(--text-secondary);
+  }
+
+  .prose.footnote-popover-body > * + * {
+    margin-top: var(--space-2);
+  }
+
+  .prose.footnote-popover-body blockquote {
+    margin-block: var(--space-2);
+    font-size: inherit;
+    line-height: inherit;
+  }
+}

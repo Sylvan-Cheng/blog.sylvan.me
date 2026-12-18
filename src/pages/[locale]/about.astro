@@ -1,0 +1,108 @@
+---
+import { getEntry, render } from "astro:content";
+import { SITE } from "@/config";
+import { localeStaticPaths } from "@/i18n/config";
+import { LEGAL_LABELS } from "@/i18n/legal";
+import { UI } from "@/i18n/ui";
+import { resolveLocale, t } from "@/i18n/utils";
+import StaticPage from "@/layouts/StaticPage.astro";
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = resolveLocale(Astro.currentLocale);
+const page = await getEntry("pages", `about/${locale}`);
+const { Content } = page ? await render(page) : { Content: null };
+---
+
+<StaticPage
+  hasContent={Boolean(Content)}
+  locale={locale}
+  activeSection="about"
+  notFoundText={t(UI.notFound.title, locale)}
+  pageDesc={t(UI.about.desc, locale)}
+  pageTitle={page?.data.title ?? t(UI.about.title, locale)}
+>
+  <ul class="about-rail" slot="rail">
+    <li>
+      <a
+        class="about-rail-link"
+        href={SITE.social.github}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span>GitHub</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a class="about-rail-link" href={SITE.social.email}>
+        <span>Email</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a class="about-rail-link" href={`/${locale}/rss.xml`}>
+        <span>RSS</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </li>
+    <li>
+      <a class="about-rail-link" href={`/${locale}/license/`}>
+        <span>{LEGAL_LABELS.copyrightSite}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </li>
+  </ul>
+  {Content && <Content />}
+</StaticPage>
+
+<style>
+  @layer components {
+    .about-rail {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-5);
+      font-family: var(--font-code);
+      font-size: var(--text-xs);
+    }
+
+    .about-rail-link {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-2);
+      color: var(--text-muted);
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    @media (pointer: coarse) {
+      .about-rail-link::after {
+        content: "";
+        position: absolute;
+        inset: -0.5rem -0.375rem;
+      }
+    }
+
+    @media (hover: hover) {
+      .about-rail-link:hover {
+        color: var(--accent);
+      }
+    }
+
+    @media (min-width: 1040px) {
+      .about-rail {
+        flex-direction: column;
+        gap: var(--space-2);
+        border-inline-start: var(--border-w) solid var(--border);
+        padding-inline-start: var(--space-4);
+      }
+
+      .about-rail-link {
+        width: 100%;
+        justify-content: space-between;
+        padding-block: var(--space-05);
+      }
+    }
+  }
+</style>

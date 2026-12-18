@@ -1,0 +1,125 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { Page } from "astro";
+import type { Locale } from "@/i18n/config";
+import { UI } from "@/i18n/ui";
+import { t, tp } from "@/i18n/utils";
+
+interface Props {
+  page: Page<CollectionEntry<"blog">>;
+  locale: Locale;
+}
+
+const { page, locale } = Astro.props;
+
+const prevLabel = t(UI.pagination.prev, locale);
+const nextLabel = t(UI.pagination.next, locale);
+const withTrailingSlash = (url: string): string =>
+  url.endsWith("/") ? url : `${url}/`;
+const pageOfParts = tp(UI.pagination.pageOf, locale, {
+  current: page.currentPage,
+  total: page.lastPage,
+}).split(/(\d+)/);
+---
+
+{
+  page.lastPage > 1 && (
+    <nav
+      class="pagination"
+      aria-label={t(UI.pagination.ariaLabel, locale)}
+      data-print-hide
+    >
+      <div class="pagination-slot-prev">
+        {page.url.prev ? (
+          <a
+            class="pagination-link"
+            href={withTrailingSlash(page.url.prev)}
+            rel="prev"
+          >
+            <span aria-hidden="true">←</span> {prevLabel}
+          </a>
+        ) : (
+          <span class="pagination-disabled">
+            <span aria-hidden="true">←</span> {prevLabel}
+          </span>
+        )}
+      </div>
+
+      <span class="pagination-status" aria-current="page">
+        {pageOfParts.map((part) =>
+          /^\d+$/.test(part) ? <span class="num">{part}</span> : part,
+        )}
+      </span>
+
+      <div class="pagination-slot-next">
+        {page.url.next ? (
+          <a
+            class="pagination-link"
+            href={withTrailingSlash(page.url.next)}
+            rel="next"
+          >
+            {nextLabel} <span aria-hidden="true">→</span>
+          </a>
+        ) : (
+          <span class="pagination-disabled">
+            {nextLabel} <span aria-hidden="true">→</span>
+          </span>
+        )}
+      </div>
+    </nav>
+  )
+}
+
+<style>
+  @layer components {
+    .pagination {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--space-4);
+      margin-top: var(--space-10);
+      padding-top: var(--space-5);
+      border-top: var(--border-w) solid var(--border);
+      font-size: var(--text-meta);
+    }
+
+    .pagination-slot-prev {
+      justify-self: start;
+    }
+
+    .pagination-slot-next {
+      justify-self: end;
+    }
+
+    .pagination-link {
+      position: relative;
+      color: var(--text-secondary);
+      transition: color var(--duration-fast) var(--ease-standard);
+    }
+
+    @media (pointer: coarse) {
+      .pagination-link::after {
+        content: "";
+        position: absolute;
+        inset: -0.5rem -0.375rem;
+      }
+    }
+
+    @media (hover: hover) {
+      .pagination-link:hover {
+        color: var(--accent);
+      }
+    }
+
+    .pagination-disabled {
+      color: var(--text-muted);
+      opacity: 0.48;
+      user-select: none;
+    }
+
+    .pagination-status {
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+    }
+  }
+</style>
